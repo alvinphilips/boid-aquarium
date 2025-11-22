@@ -19,6 +19,12 @@ add_library(Common INTERFACE)
 set(IS_PLATFORM_WINDOWS 0)
 set(IS_PLATFORM_APPLE 0)
 
+# TODO: Get rid of this
+if (CMAKE_SYSTEM_NAME MATCHES Darwin)
+	set(CMAKE_SYSTEM_NAME Apple)
+endif ()
+# END
+
 if (CMAKE_SYSTEM_NAME MATCHES Windows)
 	set(IS_PLATFORM_WINDOWS 1)
 endif()

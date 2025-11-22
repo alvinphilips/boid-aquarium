@@ -3,7 +3,6 @@
 #include <Core/Debug/Logger.h>
 
 #include <cstring>
-#include <iostream>
 
 namespace iris::core::memory {
     ArenaAllocator::ArenaAllocator(const size_t reserve) : _offset(0), _capacity(reserve) {
@@ -12,7 +11,7 @@ namespace iris::core::memory {
     }
 
     ArenaAllocator::~ArenaAllocator() {
-        IRIS_CORE_INFO("Arena Allocator: Deallocating all memory! {} bytes", _offset);
+        IRIS_CORE_INFO("Arena Allocator: Deallocating all memory! {} bytes ({} used)", _capacity, _offset);
         delete[] _base;
     }
 
@@ -63,7 +62,7 @@ namespace iris::core::memory {
             IRIS_CORE_ERROR("Arena Allocator: Trying to set position {} beyond our capacity of {}!", position, _capacity);
             return;
         }
-        std::cout << "Setting position back to " << position << std::endl;
+        IRIS_CORE_INFO("Setting position back to {}", position);
         _offset = position;
     }
 

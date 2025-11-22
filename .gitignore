@@ -44,3 +44,6 @@ cmake-build-debug/
 
 !src/ContestAPI/**/*.dll
 !src/ContestAPI/**/*.lib
+
+# OS-specific files
+.DS_Store
