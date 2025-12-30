@@ -8,6 +8,8 @@
 #define IRIS_CORE_LOGGER iris::core::debug::Logger::core_logger
 #define IRIS_CLIENT_LOGGER iris::core::debug::Logger::client_logger
 
+#define IRIS_CORE_LOGGER_DISABLED
+
 #ifdef IRIS_CORE_LOGGER_DISABLED
 #define IRIS_CORE_ERROR(msg, ...) (0)
 #define IRIS_CORE_WARN(msg, ...) (0)
