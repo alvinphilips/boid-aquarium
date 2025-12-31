@@ -13,7 +13,12 @@
 #include <math.h>  
 //------------------------------------------------------------------------
 #include "../ContestAPI/app.h"
-#include "Core/Memory/Memory.h"
+
+#include <Core/Memory/Memory.h>
+#include <Core/Math/Vectors.h>
+
+#include "Core/Debug/Logger.h"
+#include "Core/Debug/Utils.h"
 //------------------------------------------------------------------------
 
 //------------------------------------------------------------------------
@@ -57,7 +62,6 @@ void Init()
 void Update(const float deltaTime)
 {
 	auto frame_marker = allocator->GetScopedMarker();
-
 	//------------------------------------------------------------------------
 	// Example Sprite Code....
 	testSprite->Update(deltaTime);
@@ -141,7 +145,17 @@ void Render()
 	//------------------------------------------------------------------------
 	// Example Text.
 	//------------------------------------------------------------------------
-	App::Print(100, 100, "Sample Text");
+	using namespace iris::core::math;
+
+	auto v12 = Vector<float, 12>(2);
+	App::Print(100, 100, iris::core::debug::Utils::ToString(v12).c_str());
+	for (size_t i = 0; i < 12; i++)
+	{
+		v12[i] = 2 * i;
+	}
+	auto v6 = v12.Truncate<7>();
+	App::Print(100, 120, iris::core::debug::Utils::ToString(v12).c_str());
+	App::Print(100, 140, iris::core::debug::Utils::ToString(v6).c_str());
 
 	//------------------------------------------------------------------------
 	// Example Line Drawing.
