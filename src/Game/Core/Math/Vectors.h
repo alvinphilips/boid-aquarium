@@ -2,14 +2,15 @@
 
 #ifndef IRIS_CORE_MATH_VECTORS_H
 #define IRIS_CORE_MATH_VECTORS_H
+
 #include <type_traits>
 
 namespace iris::core::math
 {
-    template <typename T>
-    using is_valid_vec_t = std::enable_if_t<std::is_arithmetic_v<T>>;
+    template <typename T, size_t N>
+    using is_valid_vec_t = std::enable_if_t<std::is_arithmetic_v<T> && (N > 0)>;
 
-    template <typename T, size_t N, typename = is_valid_vec_t<T>>
+    template <typename T, size_t N, typename = is_valid_vec_t<T, N>>
     struct VecData;
 
     template <typename T, size_t N, typename>
@@ -36,7 +37,7 @@ namespace iris::core::math
     };
 
     template <typename T>
-    struct VecData<T, 2, is_valid_vec_t<T>>
+    struct VecData<T, 2, is_valid_vec_t<T, 2>>
     {
         union
         {
@@ -51,7 +52,7 @@ namespace iris::core::math
     };
 
     template <typename T>
-    struct VecData<T, 3, is_valid_vec_t<T>>
+    struct VecData<T, 3, is_valid_vec_t<T, 3>>
     {
         union
         {
@@ -65,7 +66,7 @@ namespace iris::core::math
     };
 
     template <typename T>
-    struct VecData<T, 4, is_valid_vec_t<T>>
+    struct VecData<T, 4, is_valid_vec_t<T, 4>>
     {
         union
         {
@@ -108,12 +109,14 @@ namespace iris::core::math
         static constexpr Vec Back() { return -UnitZ(); }
     };
 
-    template <typename T, size_t N, typename = is_valid_vec_t<T>>
+    template <typename T, size_t N, typename = is_valid_vec_t<T, N>>
     struct Vector : VecData<T, N>, VecDirections<T, N, Vector<T, N>>
     {
         using storage_type = VecData<T, N>;
         using normalized_t_type = std::conditional_t<std::is_floating_point_v<T>, T, float>;
         using normalized_type = Vector<normalized_t_type, N>;
+
+        constexpr static size_t size = N;
 
         constexpr Vector() : storage_type() {}
         explicit constexpr Vector(T value) : storage_type(value) {}
@@ -126,15 +129,13 @@ namespace iris::core::math
         {
             Vector<U, N> result;
 
-            for (size_t i = 0; i < N; i++)
+            for (size_t i = 0; i < size; i++)
             {
                 result[i] = static_cast<U>(this->data[i]);
             }
 
             return result;
         }
-
-        constexpr static size_t size = N;
 
         // Element-wise accessors
         constexpr T& operator[](size_t i) { return this->data[i]; }
@@ -289,15 +290,17 @@ namespace iris::core::math
 
         /// Calculate the 'Wedge' product (for 2D Vectors).
         template <size_t M = N, typename = std::enable_if_t<M == 2>>
-        constexpr T Wedge(const Vector& other) const
+        constexpr T Wedge(const Vector<T, 2>& other) const
         {
+            static_assert(M <= N); // Allow this Vector to 'pretend' to be 2D if we are N > 2
             return this->data[0] * other.data[1] - this->data[1] * other.data[0];
         }
 
         /// Calculate the Cross-product (for 3D Vectors).
         template <size_t M = N, typename = std::enable_if_t<M == 3>>
-        constexpr Vector Cross(const Vector& other) const
+        constexpr Vector<T, 3> Cross(const Vector<T, 3>& other) const
         {
+            static_assert(M <= N); // Allow this Vector to 'pretend' to be 3D if we are N > 3
             return {
                 this->data[1] * other.data[2] - this->data[2] * other.data[1],
                 this->data[2] * other.data[0] - this->data[0] * other.data[2],
@@ -305,19 +308,11 @@ namespace iris::core::math
             };
         }
 
-        constexpr T LengthSquared() const
-        {
-            T result = static_cast<T>(0);
-            for (size_t i = 0; i < size; i++)
-            {
-                result += this->data[i] * this->data[i];
-            }
-            return result;
-        }
+        constexpr T LengthSquared() const { return this->Dot(*this); }
 
         normalized_t_type Length() const
         {
-            // NOTE: std::sqrt is NOT constexpr in C++17
+            // NOTE: std::sqrt is NOT constexpr in C++17 :(
             return std::sqrt(static_cast<normalized_t_type>(this->LengthSquared()));
         }
 
@@ -334,12 +329,14 @@ namespace iris::core::math
             return result / length;
         }
 
-        template <size_t M = N, typename = std::enable_if_t<(M > 1)>>
-        constexpr Vector<T, M - 1> Truncate() const
+        template <size_t M = N - 1, typename = std::enable_if_t<(M > 0)>>
+        constexpr Vector<T, M> Truncate() const
         {
-            Vector<T, M - 1> result;
+            // We must be smaller than our current size (N)
+            static_assert(M < N);
 
-            for (size_t i = 0; i < M - 1; i++)
+            Vector<T, M> result;
+            for (size_t i = 0; i < M; i++)
             {
                 result[i] = this->data[i];
             }
@@ -347,7 +344,7 @@ namespace iris::core::math
             return result;
         }
 
-        template <size_t M = N, typename = std::enable_if_t<(M > 1)>>
+        template <size_t M = N - 1, typename = std::enable_if_t<(M > 0)>>
         constexpr Vector<T, M - 1> Project() const
         {
             Vector<T, M - 1> result;
@@ -363,26 +360,32 @@ namespace iris::core::math
             return result;
         }
 
-        constexpr Vector<T, N + 1> Expand(const T value = static_cast<T>(0)) const
+        template <size_t M = N + 1, typename = std::enable_if_t<(M > N)>>
+        constexpr Vector<T, M> Expand(const T with_value = static_cast<T>(0)) const
         {
-            Vector<T, N + 1> result;
+            Vector<T, M> result;
 
+            // Copy components from this Vector
             for (size_t i = 0; i < size; i++)
             {
                 result[i] = this->data[i];
             }
-            result[size] = value;
+
+            // Set remaining values to with_value
+            for (size_t i = size; i < M; i++)
+            {
+                result[i] = with_value;
+            }
 
             return result;
         }
 
-        static constexpr Vector Zero() { return Vector(); }
-        static constexpr Vector One() { return Vector(static_cast<T>(1)); }
-
-        static constexpr Vector Lerp(const Vector& a, const Vector& b, const float t)
-        {
-            return a + (b - a).ScalarMultiply(t);
+        static constexpr Vector Zero() {
+            // Default constructor sets all elements to zero
+            return Vector();
         }
+
+        static constexpr Vector One() { return Vector(static_cast<T>(1)); }
     };
 
     template <typename T, size_t N>
