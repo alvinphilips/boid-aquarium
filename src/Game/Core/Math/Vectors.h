@@ -4,20 +4,23 @@
 #define IRIS_CORE_MATH_VECTORS_H
 
 #include <type_traits>
+#include <cmath>
+#include <cstdint>
 
 namespace iris::core::math
 {
     template <typename T, size_t N>
     using is_valid_vec_t = std::enable_if_t<std::is_arithmetic_v<T> && (N > 0)>;
 
-    template <typename T, size_t N, typename = is_valid_vec_t<T, N>>
-    struct VecData;
+    template <typename T>
+    inline constexpr size_t align_to_simd_size = alignof(T) * 4 > 16 ? alignof(T) * 4 : 16;
 
-    template <typename T, size_t N, typename>
+#pragma region Vector Storage (Specializations for 2D, 3D, and 4D)
+    template <typename T, size_t N, typename = is_valid_vec_t<T, N>>
     struct VecData {
         T data[N];
 
-        constexpr VecData(): data{} {}
+        constexpr VecData() : data{} {}
         explicit constexpr VecData(const T value) : data{}
         {
             for (size_t i = 0; i < N; i++)
@@ -52,7 +55,7 @@ namespace iris::core::math
     };
 
     template <typename T>
-    struct VecData<T, 3, is_valid_vec_t<T, 3>>
+    struct alignas(align_to_simd_size<T>) VecData<T, 3, is_valid_vec_t<T, 3>>
     {
         union
         {
@@ -66,7 +69,7 @@ namespace iris::core::math
     };
 
     template <typename T>
-    struct VecData<T, 4, is_valid_vec_t<T, 4>>
+    struct alignas(align_to_simd_size<T>) VecData<T, 4, is_valid_vec_t<T, 4>>
     {
         union
         {
@@ -78,7 +81,9 @@ namespace iris::core::math
         struct Initializer { T x, y, z, w; };
         explicit constexpr VecData(Initializer init) : data{init.x, init.y, init.z, init.w} {}
     };
+#pragma endregion
 
+#pragma region Vector Directions - 2D and 3D
     template <typename T, size_t N, typename Vec>
     struct VecDirections {};
 
@@ -108,20 +113,24 @@ namespace iris::core::math
         static constexpr Vec Forward() { return UnitZ(); }
         static constexpr Vec Back() { return -UnitZ(); }
     };
+#pragma endregion
 
     template <typename T, size_t N, typename = is_valid_vec_t<T, N>>
     struct Vector : VecData<T, N>, VecDirections<T, N, Vector<T, N>>
     {
         using storage_type = VecData<T, N>;
-        using normalized_t_type = std::conditional_t<std::is_floating_point_v<T>, T, float>;
-        using normalized_type = Vector<normalized_t_type, N>;
+        using normalized_value_t = std::conditional_t<std::is_floating_point_v<T>, T, float>;
+        using normalized_vec_t = Vector<normalized_value_t, N>;
 
         constexpr static size_t size = N;
 
         constexpr Vector() : storage_type() {}
         explicit constexpr Vector(T value) : storage_type(value) {}
-        template <typename... Args, typename = std::enable_if_t<sizeof...(Args) == N && (std::is_convertible_v<Args, T> && ...)>>
-        explicit constexpr Vector(Args... args)
+        
+        template <typename... Args, typename = std::enable_if_t<sizeof...(Args) == N
+                && (std::is_convertible_v<Args, T> && ...)
+                && (std::is_floating_point_v<T> || (!std::is_floating_point_v<Args> && ...))>>
+        constexpr Vector(Args... args)
             : storage_type(typename storage_type::Initializer({static_cast<T>(args)...})) {}
 
         template <typename U, typename = std::enable_if_t<std::is_convertible_v<T, U>>>
@@ -137,9 +146,37 @@ namespace iris::core::math
             return result;
         }
 
-        // Element-wise accessors
-        constexpr T& operator[](size_t i) { return this->data[i]; }
-        constexpr const T& operator[](size_t i) const { return this->data[i];}
+        // Direct, unchecked access
+        constexpr T& operator[](size_t i)
+        {
+            return this->data[i];
+        }
+
+        constexpr const T& operator[](size_t i) const
+        {
+            return this->data[i];
+        }
+
+        // Safe accessors
+        constexpr T* At(size_t i)
+        {
+            if (i >= size)
+            {
+                return nullptr;
+            }
+
+            return &this->data[i];
+        }
+
+        constexpr const T* At(size_t i) const
+        {
+            if (i >= size)
+            {
+                return nullptr;
+            }
+
+            return &this->data[i];
+        }
 
         constexpr Vector& operator+=(const Vector& v)
         {
@@ -310,18 +347,24 @@ namespace iris::core::math
 
         constexpr T LengthSquared() const { return this->Dot(*this); }
 
-        normalized_t_type Length() const
+        constexpr normalized_value_t Length() const
         {
+            auto length_squared = LengthSquared();
+            if (length_squared == static_cast<T>(0))
+            {
+                return 0;
+            }
+
             // NOTE: std::sqrt is NOT constexpr in C++17 :(
-            return std::sqrt(static_cast<normalized_t_type>(this->LengthSquared()));
+            return std::sqrt(static_cast<normalized_value_t>(length_squared));
         }
 
-        normalized_type Normalized() const
+        constexpr normalized_vec_t Normalized() const
         {
-            normalized_type result = *this;
-            normalized_t_type length = Length();
+            normalized_vec_t result = *this;
+            normalized_value_t length = Length();
 
-            if (length == static_cast<normalized_t_type>(0))
+            if (length == static_cast<normalized_value_t>(0))
             {
                 return result;
             }
@@ -344,15 +387,16 @@ namespace iris::core::math
             return result;
         }
 
-        template <size_t M = N - 1, typename = std::enable_if_t<(M > 0)>>
-        constexpr Vector<T, M - 1> Project() const
+        template <size_t M = N - 1, typename = std::enable_if_t<(M > 1)>>
+        constexpr Vector<T, M> Project() const
         {
-            Vector<T, M - 1> result;
-            const auto w = this->data[size - 1];
+            static_assert(M < N);
 
+            Vector<T, M> result;
+            const auto w = this->data[size - 1];
             const auto inv_w = w == static_cast<T>(0) ? static_cast<T>(0) : static_cast<T>(1) / w;
 
-            for (size_t i = 0; i < M - 1; i++)
+            for (size_t i = 0; i < M; i++)
             {
                 result[i] = this->data[i] * inv_w;
             }
@@ -366,13 +410,13 @@ namespace iris::core::math
             Vector<T, M> result;
 
             // Copy components from this Vector
-            for (size_t i = 0; i < size; i++)
+            for (size_t i = 0; i < N; i++)
             {
                 result[i] = this->data[i];
             }
 
             // Set remaining values to with_value
-            for (size_t i = size; i < M; i++)
+            for (size_t i = N; i < M; ++i)
             {
                 result[i] = with_value;
             }
@@ -400,13 +444,19 @@ namespace iris::core::math
         return v / value;
     }
 
-    // Typedefs
+#pragma region Vector Typedefs
     using Vec2 = Vector<float, 2>;
     using Vec3 = Vector<float, 3>;
     using Vec4 = Vector<float, 4>;
     using Vec2Int = Vector<int32_t, 2>;
     using Vec3Int = Vector<int32_t, 3>;
     using Vec4Int = Vector<int32_t, 4>;
+
+    static_assert(alignof(Vec3) == 16, "Vec3 should be 16-byte aligned for SIMD.");
+    static_assert(sizeof(Vec3) == 16, "Vec3 should be padded to 16 bytes.");
+    static_assert(alignof(Vec4) == 16, "Vec4 should be 16-byte aligned for SIMD.");
+    static_assert(sizeof(Vec4) == 16, "Vec4 should be 16 bytes.");
+#pragma endregion
 }
 
 #endif
