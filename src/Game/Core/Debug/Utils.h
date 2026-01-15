@@ -1,12 +1,11 @@
-//
-// Created by alvin on 2025-12-29.
-//
+#pragma once
 
-#ifndef UBITORCONTESTAPI_UTILS_H
-#define UBITORCONTESTAPI_UTILS_H
+#ifndef IRIS_CORE_DEBUG_UTILS_H
+#define IRIS_CORE_DEBUG_UTILS_H
+
 #include <sstream>
 
-#include "app.h"
+#include "Core/Math/Matrix.h"
 #include "Core/Math/Vectors.h"
 
 namespace iris::core::debug
@@ -31,7 +30,29 @@ namespace iris::core::debug
 
             return ss.str();
         }
+
+        template <size_t R, size_t C>
+        static std::string ToString(const math::Matrix<R, C> m)
+        {
+            std::stringstream ss;
+            ss << "[ ";
+            for (size_t r = 0; r < R; r++)
+            {
+                for (size_t c = 0; c < C; c++)
+                {
+                    ss << m(r, c);
+                    if (c != C - 1)
+                    {
+                        ss << ", ";
+                    }
+                }
+                ss << '\n';
+            }
+            ss << "]";
+
+            return ss.str();
+        }
     };
 }
 
-#endif //UBITORCONTESTAPI_UTILS_H
+#endif
