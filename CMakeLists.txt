@@ -4,7 +4,7 @@ cmake_minimum_required(VERSION 4.0)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
 
-project(UbiTorContestAPI)
+project(Iris)
 
 set(VENDOR_SRC_DIR "${PROJECT_SOURCE_DIR}/src/ContestAPI/vendor")
 
