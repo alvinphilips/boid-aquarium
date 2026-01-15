@@ -56,12 +56,12 @@ namespace iris::core::memory {
 
     #pragma region Template Implementations
     template<typename T>
-    T* ArenaAllocator::PushArray(size_t count) {
+    T* ArenaAllocator::PushArray(const size_t count) {
         return static_cast<T*>(InternalPush(sizeof(T) * count, alignof(T)));
     }
 
     template<typename T>
-    T* ArenaAllocator::PushArrayNonZero(size_t count) {
+    T* ArenaAllocator::PushArrayNonZero(const size_t count) {
         return static_cast<T*>(InternalPushNonZero(sizeof(T) * count, alignof(T)));
     }
 
