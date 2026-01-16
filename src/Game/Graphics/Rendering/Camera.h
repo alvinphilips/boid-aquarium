@@ -29,6 +29,14 @@ namespace iris::graphics::rendering
         {
             view_projection = projection * view;
         }
+
+        [[nodiscard]] constexpr Vec4 TransformPosition(const Vec4& input) const {
+            auto position = view_projection * input;
+#if APP_USE_VIRTUAL_RES
+            APP_NATIVE_TO_VIRTUAL_COORDS(position.x, position.y);
+#endif
+            return position;
+        }
     };
 }
 

@@ -66,6 +66,7 @@ void Init()
 
 	constexpr float aspect = static_cast<float>(APP_VIRTUAL_WIDTH) / APP_VIRTUAL_HEIGHT;
 	renderContext.camera = Camera::Perspective(60, aspect, 0.1f, 1000);
+    std::cout << iris::core::debug::Utils::ToString(renderContext.camera.projection) << std::endl;
 }
 
 //------------------------------------------------------------------------
@@ -157,16 +158,29 @@ Span<VertexPNC> GetVerticesFromFaces(ArenaAllocator* alloc, ReadOnlySpan<Face> i
 	return out;
 }
 
+using VertexShader = Span<VertexPC>(*)(RenderingContext& context, const ReadOnlySpan<VertexPNC> input);
+
 Span<VertexPC> PerformShaderMagic(RenderingContext& context, const ReadOnlySpan<VertexPNC> input)
 {
 	auto out = Span{context.allocator.PushArrayNonZero<VertexPC>(input.Size()), input.Size()};
 	for (size_t i = 0; i < input.Size(); i++)
 	{
-		out[i].position = renderContext.camera.view_projection * input[i].position;
+		out[i].position = renderContext.camera.TransformPosition(input[i].position);
 		out[i].color = input[i].color;
 	}
 	return out;
 }
+
+VertexShader simple = PerformShaderMagic;
+VertexShader flat = [](RenderingContext& ctx, const ReadOnlySpan<VertexPNC> input) {
+    auto out = Span{ctx.allocator.PushArrayNonZero<VertexPC>(input.Size()), input.Size()};
+    for (size_t i = 0; i < input.Size(); i++)
+    {
+        out[i].position = renderContext.camera.TransformPosition(input[i].position);
+        out[i].color = input[i].color * std::max(input[i].normal.Dot(-Vec4(1, 1, 0, 0).Normalized()), 1.0f);
+    }
+    return out;
+};
 
 //------------------------------------------------------------------------
 // Add your display calls here (DrawLine,Print, DrawSprite.) 
@@ -195,8 +209,7 @@ void Render()
 		auto marker = allocator->GetScopedMarker();
 
 		const auto vertices = GetVerticesFromFaces(allocator, q.GetFaces());
-		std::cout << vertices.Size() << std::endl;
-		const auto final = PerformShaderMagic(renderContext, vertices.ReadOnly());
+		const auto final = flat(renderContext, vertices.ReadOnly());
 
 		for (size_t i = 0; i < final.Size(); i += 3)
 		{
