@@ -26,6 +26,20 @@ namespace iris::core::math
             : r(byte_to_unorm(rgb >> 16 & 0xFF)), g(byte_to_unorm(rgb >> 8 & 0xFF)), b(byte_to_unorm(rgb & 0xFF)),
             a(byte_to_unorm(a)) {}
 
+        constexpr Color& operator *= (const float scalar) {
+            r *= scalar;
+            g *= scalar;
+            b *= scalar;
+
+            return *this;
+        }
+
+        constexpr Color operator * (const float scalar) const {
+            auto result = *this;
+            result *= scalar;
+            return result;
+        }
+
         static constexpr Color White() { return Color{255, 255, 255}; }
         static constexpr Color Black() { return Color{0, 0, 0}; }
         static constexpr Color Red() { return Color{255, 0, 0}; }
