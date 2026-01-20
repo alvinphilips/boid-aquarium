@@ -5,6 +5,8 @@
 
 #include <cstddef>
 
+#include "Span.h"
+
 namespace iris::core::memory {
     class ArenaAllocator {
         class TempArenaMarker {
@@ -27,10 +29,10 @@ namespace iris::core::memory {
         ~ArenaAllocator();
 
         template <typename T>
-        [[nodiscard]] T* PushArray(size_t count);
+        [[nodiscard]] Span<T> PushArray(size_t count);
 
         template <typename T>
-        [[nodiscard]] T* PushArrayNonZero(size_t count);
+        [[nodiscard]] Span<T> PushArrayNonZero(size_t count);
 
         template <typename T>
         [[nodiscard]] T* Push();
@@ -46,6 +48,8 @@ namespace iris::core::memory {
 
         void Clear();
 
+        [[nodiscard]] size_t Size() const;
+
         [[nodiscard]] TempArenaMarker GetScopedMarker();
 
     private:
@@ -56,13 +60,13 @@ namespace iris::core::memory {
 
     #pragma region Template Implementations
     template<typename T>
-    T* ArenaAllocator::PushArray(const size_t count) {
-        return static_cast<T*>(InternalPush(sizeof(T) * count, alignof(T)));
+    Span<T> ArenaAllocator::PushArray(const size_t count) {
+        return Span<T>(static_cast<T*>(InternalPush(sizeof(T) * count, alignof(T))), count);
     }
 
     template<typename T>
-    T* ArenaAllocator::PushArrayNonZero(const size_t count) {
-        return static_cast<T*>(InternalPushNonZero(sizeof(T) * count, alignof(T)));
+    Span<T> ArenaAllocator::PushArrayNonZero(const size_t count) {
+        return Span<T>(static_cast<T*>(InternalPushNonZero(sizeof(T) * count, alignof(T))), count);
     }
 
     template<typename T>

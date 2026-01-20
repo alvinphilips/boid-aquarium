@@ -19,7 +19,6 @@ namespace iris::graphics::data
             const ReadOnlySpan<Color> colors = {})
             : vertices {}
         {
-            assert(positions.Size() == 3);
             for (int i = 0; i < 3; ++i)
             {
                 vertices[i].position = positions[i].Expand<4>(1);
@@ -65,10 +64,10 @@ namespace iris::graphics::data
             const float half_length = side_length / 2;
 
             const Vec3 points[] = {
-                Vec3 {-half_length, -half_length, 0},
-                Vec3 {half_length, -half_length, 0},
-                Vec3 {-half_length, half_length, 0},
-                Vec3 {half_length, half_length, 0},
+                Vec3 {-half_length, -half_length, -1},
+                Vec3 {half_length, -half_length, -1},
+                Vec3 {-half_length, half_length, -1},
+                Vec3 {half_length, half_length, -1},
             };
 
             faces.emplace_back(Face{ReadOnlySpan<Vec3, 3>(points, 3), {}, ReadOnlySpan<Color>(&color, 1)});

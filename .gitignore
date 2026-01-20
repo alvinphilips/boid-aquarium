@@ -41,6 +41,8 @@
 *.dwo
 
 cmake-build-debug/
+cmake-build-release/
+build/
 
 !src/ContestAPI/**/*.dll
 !src/ContestAPI/**/*.lib

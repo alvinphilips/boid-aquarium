@@ -5,6 +5,8 @@
 
 #include <cassert>
 
+#include "Core/Core.h"
+
 namespace iris::core::memory
 {
     inline constexpr size_t dynamic_extent = -1;
@@ -27,7 +29,7 @@ namespace iris::core::memory
         {
             if constexpr (Extent != dynamic_extent)
             {
-                assert(size == Extent);
+                IRIS_ASSERT(size == Extent, "Extent must be dynamic_extent or identical to size");
             }
         }
 
@@ -70,8 +72,16 @@ namespace iris::core::memory
             return Span<const T, Extent>{static_cast<const T*>(_data), _size};
         }
 
+        [[nodiscard]] constexpr Span<T> Subspan(size_t offset, const size_t count = dynamic_extent) const
+        {
+            auto subspan_size = count == dynamic_extent ? _size - offset : count;
+            return Span<T>{_data + offset, subspan_size};
+        }
+
         [[nodiscard]] constexpr bool Empty() const noexcept { return _size == 0; }
         [[nodiscard]] constexpr size_t Size() const noexcept { return _size; }
+
+        static constexpr Span<const T, Extent> EmptySpan() noexcept { return Span<const T, Extent>{}; }
     private:
         T* _data;
         size_t _size;
@@ -79,6 +89,18 @@ namespace iris::core::memory
 
     template <typename T, size_t Extent = dynamic_extent>
     using ReadOnlySpan = Span<const T, Extent>;
+
+    template <typename T, typename Container>
+    static constexpr Span<T> GetSpan(Container&& container)
+    {
+        return Span<T>{container.data(), container.size()};
+    }
+
+    template <typename T, typename Container>
+    static constexpr ReadOnlySpan<T> GetReadOnlySpan(Container&& container)
+    {
+        return ReadOnlySpan<T>{container.data(), container.size()};
+    }
 }
 
 #endif

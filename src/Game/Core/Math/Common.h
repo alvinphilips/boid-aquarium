@@ -32,18 +32,59 @@ namespace iris::core::math
         return radians * RAD_2_DEG<T>;
     }
 
-    /// unsigned byte to UNORM (0-1 float range)
-    constexpr float byte_to_unorm(const uint8_t byte)
+    template <typename T>
+    constexpr T Max(const T a, const T b)
+    {
+        return a < b ? b : a;
+    }
+
+    template <typename T, typename = std::enable_if_t<std::is_arithmetic_v<T>>>
+    constexpr T Clamp(const T value, const T min, const T max)
+    {
+        return value < min ? min : value > max ? max : value;
+    }
+
+    template <typename T, typename = std::enable_if_t<std::is_floating_point_v<T>>>
+    constexpr T Clamp01(const T value)
+    {
+        return value < static_cast<T>(0) ? static_cast<T>(0) : value > static_cast<T>(1) ? static_cast<T>(1) : value;
+    }
+
+    template <typename T, typename U = float, typename = std::enable_if_t<std::is_floating_point_v<U>>>
+    constexpr T Lerp(const T a, const T b, const U t)
+    {
+        return a + (b - a) * t;
+    }
+
+    template <typename T, typename U = float, typename = std::enable_if_t<std::is_floating_point_v<U>>>
+    constexpr T LerpClamped(const T a, const T b, const U t)
+    {
+        return Lerp(a, b, Clamp01(t));
+    }
+
+    /// unsigned byte [0, 255] to UNORM [0, 1]
+    constexpr float Byte2Unorm(const uint8_t byte)
     {
         return static_cast<float>(byte) / 255.0f;
     }
 
-    /// UNORM (0-1 float range) to unsigned byte
-    constexpr uint8_t unorm_to_byte(const float unorm)
+    /// UNORM [0, 1] to unsigned byte [0, 255]
+    constexpr uint8_t Unorm2Byte(const float unorm)
     {
-        return static_cast<uint8_t>(unorm * 255.0f);
+        return static_cast<uint8_t>(Clamp01(unorm) * 255.0f);
     }
 
+    /// UNORM [0, 1] to SNORM [-1, 1]
+    constexpr float Unorm2Snorm(const float unorm)
+    {
+        return unorm * 2.0f - 1.0f;
+    }
+
+    /// SNORM [-1, 1] to UNORM [0, 1]
+    constexpr float Snorm2Unorm(const float snorm)
+    {
+        return (snorm + 1.0f) / 2.0f;
+    }
 }
 
 #endif

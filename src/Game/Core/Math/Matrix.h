@@ -4,6 +4,7 @@
 #define IRIS_CORE_MATH_MATRIX_H
 
 #include "Common.h"
+#include "Quaternion.h"
 #include "Vectors.h"
 
 namespace iris::core::math
@@ -37,9 +38,31 @@ namespace iris::core::math
             return result;
         }
 
-        static constexpr Mat Rotation(const Vector<float, 3>& euler_angles)
+        static constexpr Mat Rotation(const Quaternion& q)
         {
             Mat result = Mat::Identity();
+
+            const float x = q.x, y = q.y, z = q.z, w = q.w;
+
+            const float xx = x * x;
+            const float yy = y * y;
+            const float zz = z * z;
+            const float xy = x * y;
+            const float xz = x * z;
+            const float yz = y * z;
+            const float wx = w * x;
+            const float wy = w * y;
+            const float wz = w * z;
+
+            result(0, 0) = 1.0f - 2.0f * (yy + zz);
+            result(0, 1) = 2.0f * (xy - wz);
+            result(0, 2) = 2.0f * (xz + wy);
+            result(1, 0) = 2.0f * (xy + wz);
+            result(1, 1) = 1.0f - 2.0f * (xx + zz);
+            result(1, 2) = 2.0f * (yz - wx);
+            result(2, 0) = 2.0f * (xz - wy);
+            result(2, 1) = 2.0f * (yz + wx);
+            result(2, 2) = 1.0f - 2.0f * (xx + yy);
 
             return result;
         }
@@ -57,6 +80,13 @@ namespace iris::core::math
         constexpr const Mat& self() const
         {
             return static_cast<const Mat&>(*this);
+        }
+
+        static constexpr Mat RotationTranslation(const Quaternion& q, const Vec3& t = Vec3::Zero())
+        {
+            auto result = Mat::Rotation(q);
+            result.SetTranslation(t);
+            return result;
         }
 
         static constexpr Mat Translation(const Vector<float, 3>& translation)
@@ -89,9 +119,14 @@ namespace iris::core::math
             m(2, 3) = translation[2];
         }
 
+        constexpr Vec3 TransformDirection(const Vector<float, 3>& direction)
+        {
+            return (self() * direction.Expand<4>(0)).Truncate();
+        }
+
         static Mat Perspective(const float fov_y, const float aspect, const float z_near, const float z_far)
         {
-            Mat result;
+            Mat result = Mat::Identity();
 
             const float tan_half_fov_y = std::tanf(Deg2Rad(fov_y * 0.5f));
 
@@ -100,7 +135,32 @@ namespace iris::core::math
             result(2, 2) = -(z_far + z_near) / (z_far - z_near);
             result(2, 3) = -(2 * z_far * z_near) / (z_far - z_near);
             result(3, 2) = -1;
-            result(3, 3) = 1;
+            result(3, 3) = 0;
+
+            return result;
+        }
+
+        static Mat View(const Vec3& forward, const Vec3& translation = Vec3::Zero(), const Vec3& world_up = Vec3::Up())
+        {
+            Mat result = Mat::Identity();
+            auto right = world_up.Cross(forward).Normalized();
+            auto up = forward.Cross(right).Normalized();
+
+            result(0, 0) = right.x;
+            result(0, 1) = right.y;
+            result(0, 2) = right.z;
+
+            result(1, 0) = up.x;
+            result(1, 1) = up.y;
+            result(1, 2) = up.z;
+
+            result(2, 0) = forward.x;
+            result(2, 1) = forward.y;
+            result(2, 2) = forward.z;
+
+            result(0, 3) = -right.Dot(translation);
+            result(1, 3) = -up.Dot(translation);
+            result(2, 3) = -forward.Dot(translation);
 
             return result;
         }
@@ -140,9 +200,18 @@ namespace iris::core::math
             }
         }
 
-        // Element Accessors - NO CHECKS
-        constexpr float& operator()(const size_t r, const size_t c) { return data[c * 4 + r]; }
-        constexpr const float& operator()(const size_t r, const size_t c) const { return data[c * 4 + r]; }
+        // Element Accessors - no checks in release builds
+        constexpr float& operator()(const size_t r, const size_t c)
+        {
+            IRIS_ASSERT(r < rows && c < cols, "Argument out of range");
+            return data[c * 4 + r];
+        }
+
+        constexpr const float& operator()(const size_t r, const size_t c) const
+        {
+            IRIS_ASSERT(r < rows && c < cols, "Argument out of range");
+            return data[c * 4 + r];
+        }
 
         [[nodiscard]] constexpr float* At(const size_t r, const size_t c)
         {
@@ -162,8 +231,9 @@ namespace iris::core::math
             return &data[c * 4 + r];
         }
 
-        constexpr row_vector_t GetRowUnchecked(const size_t r) const
+        [[nodiscard]] constexpr row_vector_t GetRow(const size_t r) const
         {
+            IRIS_ASSERT(r < R, "Row out of Range");
             row_vector_t result;
             for (size_t i = 0; i < cols; i++)
             {
@@ -172,8 +242,9 @@ namespace iris::core::math
             return result;
         }
 
-        constexpr column_vector_t GetColumnUnchecked(const size_t c) const
+        [[nodiscard]] constexpr column_vector_t GetColumn(const size_t c) const
         {
+            IRIS_ASSERT(c < C, "Column out of Range");
             column_vector_t result;
             for (size_t i = 0; i < rows; i++)
             {
@@ -182,22 +253,24 @@ namespace iris::core::math
             return result;
         }
 
-        constexpr row_vector_t GetRow(const size_t r) const
+        /// Returns copy of row r, or zero vector if out of range
+        [[nodiscard]] constexpr row_vector_t GetRowSafe(const size_t r) const
         {
             if (r >= rows)
             {
                 return row_vector_t::Zero();
             }
-            return GetRowUnchecked(r);
+            return GetRow(r);
         }
 
-        constexpr column_vector_t GetColumn(const size_t c) const
+        /// Returns copy of column c, or zero vector if out of range
+        [[nodiscard]] constexpr column_vector_t GetColumnSafe(const size_t c) const
         {
             if (c >= cols)
             {
                 return column_vector_t::Zero();
             }
-            return GetColumnUnchecked(c);
+            return GetColumn(c);
         }
 
         constexpr Matrix& operator*=(const float scalar)

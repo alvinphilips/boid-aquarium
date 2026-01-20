@@ -15,7 +15,9 @@
 #define IRIS_CORE_WARN(msg, ...) (0)
 #define IRIS_CORE_INFO(msg, ...) (0)
 #else
-#define IRIS_CORE_ERROR(msg, ...) IRIS_CORE_LOGGER.log(iris::core::debug::LogLevel::Error, (msg), ##__VA_ARGS__)
+#define IRIS_CORE_ERROR(msg, ...) IRIS_CORE_LOGGER.error((msg), ##__VA_ARGS__)
+#define IRIS_CORE_WARN(msg, ...) IRIS_CORE_LOGGER.warn((msg), ##__VA_ARGS__)
+#define IRIS_CORE_INFO(msg, ...) IRIS_CORE_LOGGER.info((msg), ##__VA_ARGS__)
 #endif
 
 namespace iris::core::debug {
@@ -27,12 +29,13 @@ namespace iris::core::debug {
 
     class Logger {
     public:
+        void error(const char* msg, ...);
+        void warn(const char* msg, ...);
+        void info(const char* msg, ...);
         void log(LogLevel level, const char* msg, ...);
 
         static Logger core_logger;
         static Logger client_logger;
-    private:
-        memory::ArenaAllocator _arena;
     };
 }
 

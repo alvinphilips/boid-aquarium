@@ -17,14 +17,14 @@ namespace iris::core::math
 
         constexpr Color(): r(1.0f), g(1.0f), b(1.0f), a(1.0f) {}
         constexpr Color(const uint8_t r, const uint8_t g, const uint8_t b, const uint8_t a = 255)
-            : r(byte_to_unorm(r)), g(byte_to_unorm(g)), b(byte_to_unorm(b)), a(byte_to_unorm(a)) {}
+            : r(Byte2Unorm(r)), g(Byte2Unorm(g)), b(Byte2Unorm(b)), a(Byte2Unorm(a)) {}
 
         // rgb field layout
         // | 00 - 07 | 08 - 15 | 16 - 23 | 24 - 31 | bits
         // |  blue   |  green  |   red   | unused  | component
         explicit constexpr Color(const uint32_t rgb, const uint8_t a = 255)
-            : r(byte_to_unorm(rgb >> 16 & 0xFF)), g(byte_to_unorm(rgb >> 8 & 0xFF)), b(byte_to_unorm(rgb & 0xFF)),
-            a(byte_to_unorm(a)) {}
+            : r(Byte2Unorm(rgb >> 16 & 0xFF)), g(Byte2Unorm(rgb >> 8 & 0xFF)), b(Byte2Unorm(rgb & 0xFF)),
+            a(Byte2Unorm(a)) {}
 
         constexpr Color& operator *= (const float scalar) {
             r *= scalar;
@@ -48,6 +48,30 @@ namespace iris::core::math
         static constexpr Color Cyan() { return Color{0, 255, 255}; }
         static constexpr Color Magenta() { return Color{255, 0, 255}; }
     };
+
+    constexpr Color operator * (const float scalar, const Color& color) {
+        auto result = color;
+        result *= scalar;
+        return result;
+    }
+
+    constexpr Color operator - (const Color& a, const Color& b)
+    {
+        Color result;
+        result.r = a.r - b.r;
+        result.g = a.g - b.g;
+        result.b = a.b - b.b;
+        return result;
+    }
+
+    constexpr Color operator + (const Color& a, const Color& b)
+    {
+        Color result;
+        result.r = a.r + b.r;
+        result.g = a.g + b.g;
+        result.b = b.b + a.b;
+        return result;
+    }
 
     static_assert(alignof(Color) == 16, "Color should be 16-byte aligned for SIMD.");
     static_assert(sizeof(Color) == 16, "Color should be 16 bytes.");

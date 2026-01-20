@@ -7,6 +7,8 @@
 #include <cmath>
 #include <cstdint>
 
+#include "Core/Core.h"
+
 namespace iris::core::math
 {
     template <typename T, size_t N>
@@ -146,19 +148,21 @@ namespace iris::core::math
             return result;
         }
 
-        // Direct, unchecked access
+        // Direct, unchecked access (in release)
         constexpr T& operator[](size_t i)
         {
+            IRIS_ASSERT(i < N, "Argument out of Range!");
             return this->data[i];
         }
 
         constexpr const T& operator[](size_t i) const
         {
+            IRIS_ASSERT(i < N, "Argument out of Range!");
             return this->data[i];
         }
 
         // Safe accessors
-        constexpr T* At(size_t i)
+        [[nodiscard]] constexpr T* At(size_t i) noexcept
         {
             if (i >= size)
             {
@@ -168,7 +172,7 @@ namespace iris::core::math
             return &this->data[i];
         }
 
-        constexpr const T* At(size_t i) const
+        [[nodiscard]] constexpr const T* At(size_t i) const noexcept
         {
             if (i >= size)
             {
@@ -292,29 +296,7 @@ namespace iris::core::math
             return result;
         }
 
-        template<typename U, typename = std::enable_if_t<std::is_floating_point_v<U>>>
-        constexpr Vector ScalarMultiply(const U value) const
-        {
-            Vector result;
-            for (size_t i = 0; i < size; i++)
-            {
-                result[i] = static_cast<T>(static_cast<U>(this->data[i]) * value);
-            }
-            return result;
-        }
-
-        template<typename U, typename = std::enable_if_t<std::is_floating_point_v<U>>>
-        constexpr Vector ScalarDivide(const U value) const
-        {
-            Vector result;
-            for (size_t i = 0; i < size; i++)
-            {
-                result[i] = static_cast<T>(static_cast<U>(this->data[i]) / value);
-            }
-            return result;
-        }
-
-        constexpr T Dot(const Vector& v) const
+        [[nodiscard]] constexpr T Dot(const Vector& v) const
         {
             auto result = static_cast<T>(0);
             for (size_t i = 0; i < size; i++)
@@ -327,7 +309,7 @@ namespace iris::core::math
 
         /// Calculate the 'Wedge' product (for 2D Vectors).
         template <size_t M = N, typename = std::enable_if_t<M == 2>>
-        constexpr T Wedge(const Vector<T, 2>& other) const
+        [[nodiscard]] constexpr T Wedge(const Vector<T, 2>& other) const
         {
             static_assert(M <= N); // Allow this Vector to 'pretend' to be 2D if we are N > 2
             return this->data[0] * other.data[1] - this->data[1] * other.data[0];
@@ -335,7 +317,7 @@ namespace iris::core::math
 
         /// Calculate the Cross-product (for 3D Vectors).
         template <size_t M = N, typename = std::enable_if_t<M == 3>>
-        constexpr Vector<T, 3> Cross(const Vector<T, 3>& other) const
+        [[nodiscard]] constexpr Vector<T, 3> Cross(const Vector<T, 3>& other) const
         {
             static_assert(M <= N); // Allow this Vector to 'pretend' to be 3D if we are N > 3
             return {
@@ -345,21 +327,16 @@ namespace iris::core::math
             };
         }
 
-        constexpr T LengthSquared() const { return this->Dot(*this); }
+        [[nodiscard]] constexpr T LengthSquared() const { return this->Dot(*this); }
 
-        constexpr normalized_value_t Length() const
+        [[nodiscard]] normalized_value_t Length() const
         {
             auto length_squared = LengthSquared();
-            if (length_squared == static_cast<T>(0))
-            {
-                return 0;
-            }
-
             // NOTE: std::sqrt is NOT constexpr in C++17 :(
             return std::sqrt(static_cast<normalized_value_t>(length_squared));
         }
 
-        constexpr normalized_vec_t Normalized() const
+        [[nodiscard]] normalized_vec_t Normalized() const
         {
             normalized_vec_t result = *this;
             normalized_value_t length = Length();
@@ -372,8 +349,26 @@ namespace iris::core::math
             return result / length;
         }
 
+        void Normalize()
+        {
+            normalized_value_t length = Length();
+            if (length != static_cast<normalized_value_t>(0))
+            {
+                *this /= length;
+            }
+        }
+
+        void ClampMagnitude(float max)
+        {
+            auto length_squared = LengthSquared();
+            if (length_squared > max * max)
+            {
+                *this = Normalized() * max;
+            }
+        }
+
         template <size_t M = N - 1, typename = std::enable_if_t<(M > 0)>>
-        constexpr Vector<T, M> Truncate() const
+        [[nodiscard]] constexpr Vector<T, M> Truncate() const
         {
             // We must be smaller than our current size (N)
             static_assert(M < N);
@@ -388,7 +383,7 @@ namespace iris::core::math
         }
 
         template <size_t M = N - 1, typename = std::enable_if_t<(M > 1)>>
-        constexpr Vector<T, M> Project() const
+        [[nodiscard]] constexpr Vector<T, M> ProjectOrZero() const
         {
             static_assert(M < N);
 
@@ -405,7 +400,7 @@ namespace iris::core::math
         }
 
         template <size_t M = N + 1, typename = std::enable_if_t<(M > N)>>
-        constexpr Vector<T, M> Expand(const T with_value = static_cast<T>(0)) const
+        [[nodiscard]] constexpr Vector<T, M> Expand(const T with_value = static_cast<T>(0)) const
         {
             Vector<T, M> result;
 

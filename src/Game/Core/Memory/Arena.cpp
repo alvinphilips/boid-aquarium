@@ -57,6 +57,7 @@ namespace iris::core::memory {
         return _offset;
     }
 
+    /// Set Arena back to specified position
     void ArenaAllocator::SetPositionBack(const size_t position) {
         if (position > _capacity) {
             IRIS_CORE_ERROR("Arena Allocator: Trying to set position {} beyond our capacity of {}!", position, _capacity);
@@ -68,6 +69,11 @@ namespace iris::core::memory {
 
     void ArenaAllocator::Clear() {
         _offset = 0;
+    }
+
+    size_t ArenaAllocator::Size() const
+    {
+        return _capacity;
     }
 
     ArenaAllocator::TempArenaMarker ArenaAllocator::GetScopedMarker() {
