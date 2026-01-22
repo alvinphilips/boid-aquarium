@@ -61,7 +61,7 @@ namespace iris::app::player
         Vec2 mouse_position;
         App::GetMousePos(mouse_position.x, mouse_position.y);
 #if APP_USE_VIRTUAL_RES
-        APP_VIRTUAL_TO_NATIVE_COORDS(mouse_position.x, mouse_position.y);
+        APP_VIRTUAL_TO_NATIVE_COORDS(mouse_position.x, mouse_position.y)
 #endif
         previous_mouse_position = mouse_position;
 
@@ -72,6 +72,10 @@ namespace iris::app::player
         }
 
         auto delta = (previous_position - mouse_position);
+        if (invert_y_axis) {
+            delta.y = -delta.y;
+        }
+
         delta.ClampMagnitude(1);
         return delta * mouse_sensitivity;
     }
