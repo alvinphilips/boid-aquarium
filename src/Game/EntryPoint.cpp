@@ -19,7 +19,6 @@
 #include <Core/Math/Color.h>
 #include <Core/Math/Quaternion.h>
 #include <Core/Memory/Span.h>
-#include <Graphics/Data/Mesh.h>
 #include <Graphics/Rendering/Renderer.h>
 
 #include <App/AppContext.h>
@@ -584,14 +583,15 @@ void DebugFishStats(const ReadOnlySpan<BoidGroup> fish_groups)
 		total_fish += count;
 		const size_t draw_count = group.count;
 		total_drawn_fish += draw_count;
+        const float cull_percent = static_cast<float>(count - draw_count) / static_cast<float>(count) * 100;
 
-		sprintf_s(cull_percent_text, "Group %02llu: Drawing %llu out of %llu fish (Cull: %.2f%%)", group_id, draw_count, count, static_cast<float>(count - draw_count) / count * 100);
+		snprintf(cull_percent_text, sizeof(cull_percent_text), "Group %02zu: Drawing %zu out of %zu fish (Cull: %.2f%%)", group_id, draw_count, count, cull_percent);
 		App::Print(10, 400 - 10 * ++group_id, cull_percent_text, 1, 1, 1, GLUT_BITMAP_HELVETICA_10);
 	}
 
-	auto written = sprintf_s(cull_percent_text, "[TOTAL: %llu (%llu GROUPS), DRAWN: %llu] (%.2f%% culled)", total_fish, fish_groups.Size(), total_drawn_fish, static_cast<float>(total_fish - total_drawn_fish) / total_fish * 100);
+	auto written = snprintf(cull_percent_text, sizeof(cull_percent_text), "[TOTAL: %zu (%zu GROUPS), DRAWN: %zu] (%.2f%% culled)", total_fish, fish_groups.Size(), total_drawn_fish, static_cast<float>(total_fish - total_drawn_fish) / total_fish * 100);
 	App::Print(10, 400, cull_percent_text, 1, 1, 1, GLUT_BITMAP_HELVETICA_10);
-	App::Print(10 + (written / 2) * 5, 410, "[FISH STATS]", 1, 1, 1, GLUT_BITMAP_HELVETICA_10);
+	App::Print(10 + (100 - written / 2), 410, "[FISH STATS]", 1, 1, 1, GLUT_BITMAP_HELVETICA_10);
 }
 #pragma endregion
 

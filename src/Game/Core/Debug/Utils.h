@@ -63,7 +63,7 @@ namespace iris::core::debug
         {
             const auto percent_used = static_cast<float>(alloc->GetPosition()) / static_cast<float>(alloc->Size()) * 100;
 
-            sprintf_s(buffer, AllocatorDebugBufferSize, "%s Allocator: %llu out out %llu in use (%.2f%%)",
+            snprintf(buffer, AllocatorDebugBufferSize, "%s Allocator: %zu out out %zu in use (%.2f%%)",
                 name, alloc->GetPosition(), alloc->Size(), percent_used);
         }
 
