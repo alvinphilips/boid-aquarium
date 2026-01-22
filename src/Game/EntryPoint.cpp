@@ -255,22 +255,22 @@ void InitSeaweed(AppContext* app_ctx, const size_t count)
 	{
 		auto position = Vec3(FRAND_RANGE(app_ctx->bounds.min_point.x, app_ctx->bounds.max_point.x),
 			0,
-			FRAND_RANGE(app_ctx->bounds.min_point.z, app_ctx->bounds.max_point.z)) * 2;
+			FRAND_RANGE(app_ctx->bounds.min_point.z, app_ctx->bounds.max_point.z));
 		position.y = app_ctx->bounds.min_point.y;
 
 		matrix = Mat4x4::Translation(position) * Mat4x4::Scale(Vec3(0.1, FRAND_RANGE(3, 6), 0.1));
 	}
 
-	app_ctx->instanced_draws.emplace_back(InstancedDraw{mesh, matrices, SeaweedShader});
+	app_ctx->instanced_draws.emplace_back(mesh, matrices, count,SeaweedShader, InstancedDrawFlags::ShouldCull);
 }
 
-void InitBoundsMesh(AppContext* app_ctx)
+void InitBoundsMeshAlloc(AppContext* app_ctx)
 {
 	auto vertices = CreateBoundsMeshAlloc(&app_ctx->mesh_alloc, app_ctx->bounds);
 	auto transform = app_ctx->global_alloc.PushArrayNonZero<Mat4x4>(1);
 	transform[0] = Mat4x4::Identity();
 
-	app_ctx->instanced_draws.emplace_back(InstancedDraw{vertices, transform, BackgroundShader});
+	app_ctx->instanced_draws.emplace_back(vertices, transform, BackgroundShader);
 }
 
 #pragma endregion
@@ -284,8 +284,10 @@ void Init()
 	constexpr float GridCellSize = 0.2;
 	app->grid.InitGridAlloc(app->global_alloc, app->bounds, GridCellSize);
 
-	InitBoundsMesh(app);
-	InitSeaweed(app, 5000);
+	InitBoundsMeshAlloc(app);
+	InitSeaweedAlloc(app, 1000);
+
+    app->renderer.ctx.background = Color {0x28405c};
 
 	for (size_t i = 0; i < 20; i++)
 	{
@@ -455,6 +457,31 @@ void UpdateFishTransforms(Span<BoidGroup> fish_groups)
 	}
 }
 
+void CullInstancedDraws(AppContext* app_ctx) {
+    static constexpr float gate_val = 1.2;
+    constexpr Vec4 test_point = Vec4(0, 0.5, 0, 1);
+    for (auto& draw : app_ctx->instanced_draws) {
+        if ((draw.flags & InstancedDrawFlags::ShouldCull) == 0) continue;
+
+        auto matrices_start = draw.transforms.begin();
+        auto matrices_end = draw.transforms.end();
+        matrices_end--;
+        draw.count = 0;
+        while (matrices_start < matrices_end) {
+            auto pos = (app_ctx->renderer.ctx.camera.view_projection * *matrices_start * test_point).ProjectOrZero();
+            const uint8_t should_cull = (std::abs(pos.x) > gate_val) | (std::abs(pos.y) > gate_val) | (std::abs(pos.z) > gate_val);
+
+            if (should_cull) {
+                std::swap(*matrices_start, *matrices_end);
+                matrices_end--;
+            } else {
+                matrices_start++;
+                draw.count++;
+            }
+        }
+    }
+}
+
 void MovePlayer(AppContext* app_ctx, const float dt)
 {
 	auto& camera = app_ctx->renderer.ctx.camera;
@@ -526,6 +553,8 @@ void Update(const float deltaTime)
 	app->grid.RebuildGrid(fish_groups);
 	BoidMovement(app, dt_seconds);
 	UpdateFishTransforms(fish_groups);
+
+    CullInstancedDraws(app);
 
 	static constexpr float key_debounce_time = 0.5f;
 	static float key_debounce = 0.0f;
@@ -605,12 +634,14 @@ void DrawAllFish(Renderer& renderer, const ReadOnlySpan<BoidGroup> fish_groups)
 	}
 }
 
-void DrawInstancedDraws(AppContext* app_ctx)
+void DrawInstancedDraws(Renderer& renderer, ReadOnlySpan<InstancedDraw> draws)
 {
-	for (auto& [vertices, transforms, shader] : app->instanced_draws)
+	for (auto& draw : draws)
 	{
-		app->renderer.SubmitVerticesInstanced(vertices.ReadOnly(), transforms.ReadOnly(), shader);
-	}
+        renderer.SubmitVerticesInstanced(draw.vertices.ReadOnly(),
+                                                  draw.transforms.Subspan(0, draw.count).ReadOnly(),
+                                                  draw.shader);
+    }
 }
 
 void Render()
@@ -619,20 +650,7 @@ void Render()
 	auto marker = app->renderer.ctx.allocator.GetScopedMarker();
 
 	const auto fish_groups = GetReadOnlySpan<BoidGroup>(app->fish_groups);
-
-	app->renderer.ctx.background = Color {0x28405c};
-	auto background = Quad(2000.0f, app->renderer.ctx.background);
-	for (auto& face: background.faces)
-	{
-		for (auto& vertex : face.vertices)
-		{
-			vertex.position.z = vertex.position.y;
-			vertex.position.y = app->bounds.min_point.y;
-		}
-	}
-
-	app->renderer.SubmitMesh(background);
-	DrawInstancedDraws(app);
+	DrawInstancedDraws(app->renderer, GetReadOnlySpan<InstancedDraw>(app->instanced_draws));
 	DrawAllFish(app->renderer, fish_groups);
 
 	// Debug

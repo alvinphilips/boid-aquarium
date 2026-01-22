@@ -19,7 +19,7 @@ namespace iris::graphics::rendering
         ArenaAllocator allocator;
         Color background;
 
-        RenderingContext(): allocator(MEGABYTES(512)) {}
+        explicit RenderingContext(const size_t reserve): allocator(reserve) {}
     };
 }
 

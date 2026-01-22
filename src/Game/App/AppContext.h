@@ -21,9 +21,10 @@ namespace iris::app
 
     struct AppContext
     {
-        static constexpr size_t GlobalReserve = MEGABYTES(128);
-        static constexpr size_t MeshReserve = MEGABYTES(2);
-        static constexpr size_t FishReserve = MEGABYTES(8);
+        static constexpr size_t RendererReserve = MEGABYTES(128);
+        static constexpr size_t GlobalReserve = MEGABYTES(32);
+        static constexpr size_t MeshReserve = KILOBYTES(64);
+        static constexpr size_t FishReserve = MEGABYTES(16);
 
         Renderer renderer;
         player::Player player;
@@ -44,6 +45,7 @@ namespace iris::app
         bool debug = false;
 
         AppContext() :
+            renderer(RendererReserve),
             global_alloc(GlobalReserve), mesh_alloc(MeshReserve),
             fish_alloc(FishReserve), bounds(10),
             global_alloc_debug(&global_alloc, "Global"),

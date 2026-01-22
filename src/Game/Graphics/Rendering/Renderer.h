@@ -12,16 +12,30 @@ namespace iris::graphics::rendering
     using namespace iris::core::memory;
     using namespace iris::graphics::data;
 
-    struct InstancedDraw
+    namespace InstancedDrawFlags {
+        static constexpr uint32_t ShouldCull = 1 << 0;
+    };
+
+    struct InstancedDraw // 48 bytes
     {
         Span<VertexPNC> vertices;
         Span<Mat4x4> transforms;
         VertexShader shader = DefaultUnlit;
+        uint32_t count;
+        uint32_t flags; // InstancedDrawFlags
+
+        InstancedDraw(Span<VertexPNC> vertices, Span<Mat4x4> transforms, VertexShader shader = DefaultUnlit, const uint32_t flags = 0)
+            : vertices(vertices), transforms(transforms), shader(shader), count(transforms.Size()), flags(flags) {}
+        InstancedDraw(Span<VertexPNC> vertices, Span<Mat4x4> transforms, const uint32_t count,
+                      VertexShader shader = DefaultUnlit, const uint32_t flags = 0)
+                      : vertices(vertices), transforms(transforms), shader(shader), count(count), flags(flags) {}
     };
 
     struct Renderer
     {
         RenderingContext ctx;
+
+        explicit Renderer(const size_t reserve) : ctx(reserve) {}
 
         void SubmitMeshInstanced(const Mesh& mesh, const ReadOnlySpan<Mat4x4> matrices, const VertexShader& shader = DefaultUnlit)
         {
