@@ -21,7 +21,7 @@ namespace iris::app::player
 
         // Settings (not currently adjustable in-game)
         inline static core::math::Vec2 gamepad_sensitivity = {100, 50};
-        inline static core::math::Vec2 mouse_sensitivity = {2000, 1500};
+        inline static core::math::Vec2 mouse_sensitivity = {3000, 3500};
         inline static bool invert_y_axis;
 
         inline static core::math::Vec2 previous_mouse_position;
