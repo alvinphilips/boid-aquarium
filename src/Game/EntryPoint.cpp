@@ -68,7 +68,7 @@ Span<VertexPNC> CreateFishMeshAlloc(ArenaAllocator* alloc, const float scale = 1
 
 Span<VertexPNC> CreateSeaweedMeshAlloc(ArenaAllocator* alloc)
 {
-	constexpr size_t divisions = 10;
+	constexpr size_t divisions = 3;
 	constexpr size_t point_count = 18;
 	constexpr size_t count = divisions * point_count;
 
@@ -161,7 +161,7 @@ Span<VertexPNC> CreateBoundsMeshAlloc(ArenaAllocator* alloc, const Bounds& bound
 void InitCamera(AppContext* app_ctx)
 {
 	constexpr float aspect = static_cast<float>(APP_VIRTUAL_WIDTH) / APP_VIRTUAL_HEIGHT;
-	app_ctx->renderer.ctx.camera = Camera::Perspective(60, aspect, 0.1f, 100);
+	app_ctx->renderer.ctx.camera = Camera::Perspective(60, aspect, 0.1f, 40);
 }
 
 Color RandomColor()
@@ -204,7 +204,7 @@ void InitFishAlloc(AppContext* app_ctx, const uint32_t count = 200)
 
 	BoidGroup fish_group = {};
 
-	const auto offset = Vec3 {FRAND_RANGE(-1, 1), FRAND_RANGE(-1, 1), FRAND_RANGE(-1, 1)} * 5;
+	const auto offset = Vec3 {FRAND_RANGE(-1, 1), FRAND_RANGE(-1, 1), FRAND_RANGE(-1, 1)} * 3;
 
 	fish_group.vertices = vertices.ReadOnly();
 	fish_group.boids = app_ctx->fish_alloc.PushArray<Boid>(count);
@@ -246,7 +246,7 @@ void InitFishAlloc(AppContext* app_ctx, const uint32_t count = 200)
 	app_ctx->fish_groups.emplace_back(fish_group);
 }
 
-void InitSeaweed(AppContext* app_ctx, const size_t count)
+void InitSeaweedAlloc(AppContext* app_ctx, const uint32_t count)
 {
 	const auto mesh = CreateSeaweedMeshAlloc(&app_ctx->mesh_alloc);
 	auto matrices = app_ctx->global_alloc.PushArrayNonZero<Mat4x4>(count);
@@ -278,6 +278,8 @@ void InitBoundsMeshAlloc(AppContext* app_ctx)
 void Init()
 {
 	app = new AppContext();
+    glutSetCursor(GLUT_CURSOR_NONE);
+    glutFullScreen();
 
 	InitCamera(app);
 
@@ -291,7 +293,7 @@ void Init()
 
 	for (size_t i = 0; i < 20; i++)
 	{
-		InitFishAlloc(app, 1000);
+		InitFishAlloc(app, 5000);
 	}
 }
 
@@ -300,7 +302,7 @@ void Init()
 static unsigned long long int lookups;
 static unsigned long long int lookup_count;
 
-void BoidMovement(AppContext* app_ctx, const float dt)
+void BoidMovementAlloc(ArenaAllocator& alloc, AppContext* app_ctx, const float dt)
 {
 	auto& grid = app_ctx->grid;
 	auto origin = app_ctx->bounds.Center();
@@ -311,82 +313,83 @@ void BoidMovement(AppContext* app_ctx, const float dt)
 
 		// Adjacent cells to check in each direction
 		const int cell_check_count = static_cast<int>(std::ceil(fish_group.radius / grid.cell_size));
+        const int total_cell_checks = ((2 * cell_check_count) * (2 * cell_check_count) + (2 * cell_check_count));
+        auto check_cells = alloc.PushArrayNonZero<Vec3Int>(total_cell_checks);
+        auto check_cells_start = check_cells.begin();
+        for (int dx = -cell_check_count; dx <= cell_check_count; dx++)
+        {
+            for (int dy = -cell_check_count; dy <= cell_check_count; dy++)
+            {
+                for (int dz = -cell_check_count; dz <= cell_check_count; dz++)
+                {
+                    *check_cells_start = {dx, dy, dz};
+                    check_cells_start++;
+                }
+            }
+        }
 
-		for (auto& fish : fish_group.boids)
-		{
-			if (!app_ctx->bounds.IsContained(fish.position))
-			{
-				auto to_origin = (origin - fish.position).Normalized() * fish_group.max_velocity;
-				fish.vel_x = to_origin.x;
-				fish.vel_y = to_origin.y;
-				fish.vel_z = to_origin.z;
-				continue;
-			}
+		for (auto& fish : fish_group.boids) {
+            if (!app_ctx->bounds.IsContained(fish.position)) {
+                auto to_origin = (origin - fish.position).Normalized() * fish_group.max_velocity;
+                fish.vel_x += to_origin.x * dt;
+                fish.vel_y += to_origin.y * dt;
+                fish.vel_z += to_origin.z * dt;
+                continue;
+            }
 
-			auto fish_vel = Vec3(fish.vel_x, fish.vel_y, fish.vel_z);
+            auto fish_vel = Vec3(fish.vel_x, fish.vel_y, fish.vel_z);
 
-			Vec4 alignment_sum = Vec4::Zero();
-			Vec4 cohesion_sum = Vec4::Zero();
-			Vec3 separation = Vec3::Zero();
+            Vec4 alignment_sum = Vec4::Zero();
+            Vec4 cohesion_sum = Vec4::Zero();
+            Vec3 separation = Vec3::Zero();
 
-			const auto current_cell = grid.ComputeCellHash(fish.position);
+            const auto current_cell = grid.ComputeCellHash(fish.position);
 
-			const int cell_x = current_cell % grid.width;
-			const int cell_y = (current_cell / grid.width) % grid.height;
-			const int cell_z = current_cell / (grid.width * grid.height);
+            for (auto& offset : check_cells) {
+                const int cell_x = current_cell % grid.width;
+                const int cell_y = (current_cell / grid.width) % grid.height;
+                const int cell_z = current_cell / (grid.width * grid.height);
 
-			lookups++;
+                lookups++;
+                const auto check_cell_x = cell_x + offset.x;
+                const auto check_cell_y = cell_y + offset.y;
+                const auto check_cell_z = cell_z + offset.z;
 
-			for (int dx = -cell_check_count; dx <= cell_check_count; dx++)
-			{
-				for (int dy = -cell_check_count; dy <= cell_check_count; dy++)
-				{
-					for (int dz = -cell_check_count; dz <= cell_check_count; dz++)
-					{
-						const auto check_cell_x = cell_x + dx;
-						const auto check_cell_y = cell_y + dy;
-						const auto check_cell_z = cell_z + dz;
+                // Skip any invalid cells (out of grid bounds)
+                if (check_cell_x < 0 || check_cell_x >= grid.width
+                    || check_cell_y < 0 || check_cell_y >= grid.height
+                    || check_cell_z < 0 || check_cell_z >= grid.depth)
+                    continue;
 
-						// Skip any invalid cells (out of grid bounds)
-						if (check_cell_x < 0 || check_cell_x >= grid.width
-							|| check_cell_y < 0 || check_cell_y >= grid.height
-							|| check_cell_z < 0 || check_cell_z >= grid.depth) continue;
+                const auto cell = check_cell_x + check_cell_y * grid.width + check_cell_z * grid.width * grid.height;
+                const auto start = grid.cell_start[cell];
+                const auto count = grid.cell_count[cell];
 
-						const auto cell = check_cell_x + check_cell_y * grid.width + check_cell_z * grid.width * grid.height;
-						const auto start = grid.cell_start[cell];
-						const auto count = grid.cell_count[cell];
+                lookup_count += count;
 
-						lookup_count += count;
+                for (size_t i = 0; i < count; i++) {
+                    const auto other_id = grid.indices[start + i];
+                    const auto &other_fish = app_ctx->all_fish[other_id];
 
-						for (size_t i = 0; i < count; i++)
-						{
-							const auto other_id = grid.indices[start + i];
-							const auto& other_fish = app_ctx->all_fish[other_id];
+                    // Do not count ourselves
+                    if (&fish == &other_fish) continue;
 
-							// Do not count ourselves
-							if (&fish == &other_fish) continue;
+                    auto direction = other_fish.position - fish.position;
+                    const auto distance_squared = direction.LengthSquared();
+                    if (distance_squared > in_range) continue;
 
-							auto direction = other_fish.position - fish.position;
-							const auto distance_squared = direction.LengthSquared();
-							if (distance_squared > in_range) continue;
-
-							// Note, the one (1) at the end is so we can get a Vec3 divided by the neighbour count
-							// via ProjectOrZero()
-							alignment_sum += Vec4(other_fish.vel_x, other_fish.vel_y, other_fish.vel_z, 1);
-							cohesion_sum += other_fish.position.Expand(1);
-							separation += (fish.position - other_fish.position);
-						}
-					}
-				}
-			}
+                    // Note, the one (1) at the end is so we can get a Vec3 divided by the neighbour count
+                    // via ProjectOrZero()
+                    alignment_sum += Vec4(other_fish.vel_x, other_fish.vel_y, other_fish.vel_z, 1);
+                    cohesion_sum += other_fish.position.Expand(1);
+                    separation += (fish.position - other_fish.position);
+                }
+            }
 
 			const auto alignment = alignment_sum.ProjectOrZero() * fish_group.alignment;
 			const auto cohesion = cohesion_sum.ProjectOrZero() * fish_group.cohesion;
 
-			if (separation.LengthSquared() > fish_group.max_separation * fish_group.max_separation)
-			{
-				separation = separation.Normalized() * fish_group.max_separation;
-			}
+            separation.ClampMagnitude(fish_group.max_separation);
 
 			auto final = alignment + cohesion + separation;
 
@@ -399,11 +402,7 @@ void BoidMovement(AppContext* app_ctx, const float dt)
 			}
 
 			fish_vel += final * dt;
-
-			if (fish_vel.LengthSquared() > fish_group.max_velocity * fish_group.max_velocity)
-			{
-				fish_vel = fish_vel.Normalized() * fish_group.max_velocity;
-			}
+            fish_vel.ClampMagnitude(fish_group.max_velocity);
 
 			fish.vel_x = fish_vel.x;
 			fish.vel_y = fish_vel.y;
@@ -551,7 +550,7 @@ void Update(const float deltaTime)
 
 	UpdateFish(app, fish_groups, dt_seconds);
 	app->grid.RebuildGrid(fish_groups);
-	BoidMovement(app, dt_seconds);
+	BoidMovementAlloc(app->global_alloc, app, dt_seconds);
 	UpdateFishTransforms(fish_groups);
 
     CullInstancedDraws(app);
@@ -601,8 +600,8 @@ void DebugSpatialHashLookups()
 void DebugFishStats(const ReadOnlySpan<BoidGroup> fish_groups)
 {
 	size_t group_id = 0;
-	unsigned long long int total_fish = 0;
-	unsigned long long int total_drawn_fish = 0;
+	size_t total_fish = 0;
+	size_t total_drawn_fish = 0;
 
 	static char cull_percent_text[100];
 
