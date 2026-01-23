@@ -30,7 +30,7 @@ namespace iris::app::boids
         indices = alloc.PushArray<uint32_t>(app_ctx->total_fish);
     }
 
-    void SpatialGrid::RebuildGrid(Span<BoidGroup> fish_groups)
+    void SpatialGrid::RebuildGrid(Span<Boid> all_fish)
     {
         const auto total_cells = width * height * depth;
 
@@ -38,14 +38,11 @@ namespace iris::app::boids
 
         uint32_t boid_index = 0;
 
-        for (auto& group : fish_groups)
+        for (auto& fish : all_fish)
         {
-            for (auto& fish : group.boids)
-            {
-                const auto cell = ComputeCellHash(fish.position);
-                cell_count[cell]++;
-                fish.id = boid_index++;
-            }
+            const auto cell = ComputeCellHash(fish.position);
+            cell_count[cell]++;
+            fish.id = boid_index++;
         }
 
         uint32_t offset = 0;
@@ -57,17 +54,10 @@ namespace iris::app::boids
         }
 
         boid_index = 0;
-        for (auto& group : fish_groups)
+        for (auto& fish : all_fish)
         {
-            for (auto& fish : group.boids)
-            {
-                const auto cell = ComputeCellHash(fish.position);
-                indices[cell_start[cell] + cell_count[cell]++] = boid_index++;
-            }
+            const auto cell = ComputeCellHash(fish.position);
+            indices[cell_start[cell] + cell_count[cell]++] = boid_index++;
         }
-    }
-
-    void InitSpatialGridAlloc(AppContext& app_ctx, const float cell_size = 1)
-    {
     }
 }

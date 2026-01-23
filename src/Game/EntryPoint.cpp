@@ -3,17 +3,10 @@
 #include <windows.h> 
 #endif
 
-#include <iostream>
-#include <algorithm>
-
 #include "../ContestAPI/app.h"
 
 #include <Core/Memory/Memory.h>
 #include <Core/Math/Vectors.h>
-
-#include <App/Boids/Fish.h>
-#include <App/Boids/SpatialGrid.h>
-#include <App/Player/PlayerInput.h>
 #include <Core/Debug/Utils.h>
 #include <Core/Math/Matrix.h>
 #include <Core/Math/Color.h>
@@ -21,6 +14,9 @@
 #include <Core/Memory/Span.h>
 #include <Graphics/Rendering/Renderer.h>
 
+#include <App/Boids/Fish.h>
+#include <App/Boids/SpatialGrid.h>
+#include <App/Player/PlayerInput.h>
 #include <App/AppContext.h>
 
 using namespace iris::core::memory;
@@ -164,36 +160,40 @@ Color RandomColor()
 	return Color{Unorm2Byte(FRAND), Unorm2Byte(FRAND), Unorm2Byte(FRAND)};
 }
 
+void ApplyRandomFishColors(Span<VertexPC> vertices) {
+    const float emissive = FRAND_RANGE(0.7, 0.9);
+
+    auto tip = Color::Green();
+    auto back_left = Color::Red();
+    auto back_right = Color::Red();
+    auto back_top = Color::Blue();
+
+    if (FRAND < 0.8)
+    {
+        tip = RandomColor();
+        back_top = RandomColor();
+        back_left = RandomColor();
+        back_right = FRAND < 0.2 ? RandomColor() : back_left;
+    }
+
+    const Color colors[] = {
+            back_left, tip, back_right,
+            back_top, back_left, tip
+    };
+
+    for (size_t i = 0; i < vertices.Size(); i++)
+    {
+        vertices[i].color = colors[i];
+        vertices[i].color.a = emissive;
+    }
+}
+
 void InitFishAlloc(AppContext* app_ctx, const uint32_t count = 200)
 {
-	const float emissive = FRAND_RANGE(0.7, 0.9);
 	const float scale = FRAND_RANGE(0.1, 0.5);
 
 	auto vertices = CreateFishMeshAlloc(&app_ctx->mesh_alloc, scale);
-
-	auto tip = Color::Green();
-	auto back_left = Color::Red();
-	auto back_right = Color::Red();
-	auto back_top = Color::Blue();
-
-	if (FRAND < 0.8)
-	{
-		tip = RandomColor();
-		back_top = RandomColor();
-		back_left = RandomColor();
-		back_right = FRAND < 0.2 ? RandomColor() : back_left;
-	}
-
-	const Color colors[] = {
-		back_left, tip, back_right,
-		back_top, back_left, tip
-	};
-
-	for (size_t i = 0; i < vertices.Size(); i++)
-	{
-		vertices[i].color = colors[i];
-		vertices[i].color.a = emissive;
-	}
+    ApplyRandomFishColors(vertices);
 
 	BoidGroup fish_group = {};
 
@@ -223,6 +223,23 @@ void InitFishAlloc(AppContext* app_ctx, const uint32_t count = 200)
 	fish_group.flee = Clamp01(1 - scale) * 20;
 	fish_group.max_separation = 0.02;
 	fish_group.max_velocity = 0.3;
+
+    // Adjacent cells to check in each direction
+    const int cell_check_count = static_cast<int>(std::ceil(fish_group.radius / app_ctx->grid.cell_size));
+    const int total_cell_checks = ((2 * cell_check_count) * (2 * cell_check_count) + (2 * cell_check_count));
+    auto check_cells = app_ctx->global_alloc.PushArrayNonZero<Vec3Int>(total_cell_checks);
+    auto check_cells_start = check_cells.begin();
+    for (int dx = -cell_check_count; dx <= cell_check_count; dx++)
+    {
+        for (int dy = -cell_check_count; dy <= cell_check_count; dy++)
+        {
+            for (int dz = -cell_check_count; dz <= cell_check_count; dz++)
+            {
+                *check_cells_start = {dx, dy, dz};
+                check_cells_start++;
+            }
+        }
+    }
 
 	for (auto& boid : fish_group.boids)
 	{
@@ -270,7 +287,7 @@ void InitBoundsMeshAlloc(AppContext* app_ctx)
 
 void Init()
 {
-	app = new AppContext(50, 5000);
+	app = new AppContext(50, 1000);
     glutSetCursor(GLUT_CURSOR_NONE);
     glutFullScreen();
 
@@ -295,7 +312,7 @@ void Init()
 static unsigned long long int lookups;
 static unsigned long long int lookup_count;
 
-void BoidMovementAlloc(ArenaAllocator& alloc, AppContext* app_ctx, const float dt)
+void BoidMovement(AppContext* app_ctx, const float dt)
 {
 	auto& grid = app_ctx->grid;
 	auto origin = app_ctx->bounds.Center();
@@ -303,23 +320,6 @@ void BoidMovementAlloc(ArenaAllocator& alloc, AppContext* app_ctx, const float d
 	for (auto& fish_group : app_ctx->fish_groups)
 	{
 		auto in_range = fish_group.radius * fish_group.radius;
-
-		// Adjacent cells to check in each direction
-		const int cell_check_count = static_cast<int>(std::ceil(fish_group.radius / grid.cell_size));
-        const int total_cell_checks = ((2 * cell_check_count) * (2 * cell_check_count) + (2 * cell_check_count));
-        auto check_cells = alloc.PushArrayNonZero<Vec3Int>(total_cell_checks);
-        auto check_cells_start = check_cells.begin();
-        for (int dx = -cell_check_count; dx <= cell_check_count; dx++)
-        {
-            for (int dy = -cell_check_count; dy <= cell_check_count; dy++)
-            {
-                for (int dz = -cell_check_count; dz <= cell_check_count; dz++)
-                {
-                    *check_cells_start = {dx, dy, dz};
-                    check_cells_start++;
-                }
-            }
-        }
 
 		for (auto& fish : fish_group.boids) {
             if (!app_ctx->bounds.IsContained(fish.position)) {
@@ -337,12 +337,11 @@ void BoidMovementAlloc(ArenaAllocator& alloc, AppContext* app_ctx, const float d
             Vec3 separation = Vec3::Zero();
 
             const auto current_cell = grid.ComputeCellHash(fish.position);
+            const int cell_x = current_cell % grid.width;
+            const int cell_y = (current_cell / grid.width) % grid.height;
+            const int cell_z = current_cell / (grid.width * grid.height);
 
-            for (auto& offset : check_cells) {
-                const int cell_x = current_cell % grid.width;
-                const int cell_y = (current_cell / grid.width) % grid.height;
-                const int cell_z = current_cell / (grid.width * grid.height);
-
+            for (auto& offset : fish_group.grid_check_offsets) {
                 lookups++;
                 const auto check_cell_x = cell_x + offset.x;
                 const auto check_cell_y = cell_y + offset.y;
@@ -404,26 +403,23 @@ void BoidMovementAlloc(ArenaAllocator& alloc, AppContext* app_ctx, const float d
 	}
 }
 
-void UpdateFish(const AppContext* app_ctx, Span<BoidGroup> fish_groups, const float dt)
+void UpdateFish(const AppContext* app_ctx, Span<Boid> all_fish, const float dt)
 {
-	for (auto& fish_group : fish_groups)
+	for (auto& fish : all_fish)
 	{
-		for (auto& fish : fish_group.boids)
-		{
-			constexpr auto gate_val = 1.01;
-			const auto fish_vel = Vec3(fish.vel_x, fish.vel_y, fish.vel_z);
-			if (fish_vel.LengthSquared() > 0.001f)
-			{
-				fish.rotation = Quaternion::LookAt(fish_vel);
-			}
-			fish.position += fish_vel * dt;
+        constexpr auto gate_val = 1.01;
+        const auto fish_vel = Vec3(fish.vel_x, fish.vel_y, fish.vel_z);
+        if (fish_vel.LengthSquared() > 0.001f)
+        {
+            fish.rotation = Quaternion::LookAt(fish_vel);
+        }
+        fish.position += fish_vel * dt;
 
-			const auto pos = (app_ctx->renderer.ctx.camera.view_projection * fish.position.Expand<4>(1)).ProjectOrZero();
+        const auto pos = (app_ctx->renderer.ctx.camera.view_projection * fish.position.Expand<4>(1)).ProjectOrZero();
 
-			// This gave me a performance boost of ~20 FPS on a stress test
-			const uint8_t should_cull = (std::abs(pos.x) > gate_val) | (std::abs(pos.y) > gate_val) | (std::abs(pos.z) > gate_val);
-			fish.flags = (fish.flags & ~BoidFlags::Cull) | (should_cull * BoidFlags::Cull);
-		}
+        // This gave me a performance boost of ~20 FPS on a stress test
+        const uint8_t should_cull = (std::abs(pos.x) > gate_val) | (std::abs(pos.y) > gate_val) | (std::abs(pos.z) > gate_val);
+        fish.flags = (fish.flags & ~BoidFlags::Cull) | (should_cull * BoidFlags::Cull);
 	}
 }
 
@@ -539,11 +535,11 @@ void Update(const float deltaTime)
 	SimulatePlayerBuoyancy(app, dt_seconds, Vec3(0.2));
 	UpdateCameraProjection(app);
 
-	const auto fish_groups = GetSpan<BoidGroup>(app->fish_groups);
+    UpdateFish(app, app->all_fish, dt_seconds);
+    app->grid.RebuildGrid(app->all_fish);
 
-	UpdateFish(app, fish_groups, dt_seconds);
-	app->grid.RebuildGrid(fish_groups);
-	BoidMovementAlloc(app->global_alloc, app, dt_seconds);
+	const auto fish_groups = GetSpan<BoidGroup>(app->fish_groups);
+	BoidMovement(app, dt_seconds);
 	UpdateFishTransforms(fish_groups);
 
     CullInstancedDraws(app);

@@ -32,18 +32,17 @@ namespace iris::app::boids
         uint16_t flags = 0; // BoidFlags (X X X X X X X X X X X X X X X Cull)
     };
 
-    struct BoidGroup // 96 bytes
+    struct BoidGroup // 104 bytes
     {
         ReadOnlySpan<VertexPC> vertices; // Mesh data
         Span<Boid> boids;
         Span<Mat4x4> transforms; // Cached transforms, generated from boid data
+        Span<Vec3Int> grid_check_offsets;
         float cohesion;
         float separation;
         float alignment;
         float light_affinity;
         float max_separation;
-        float seek_range;
-        float seek;
         float flee_range;
         float flee;
         float radius;
