@@ -41,19 +41,19 @@ namespace iris::graphics::rendering
             for (const auto& mat : matrices)
             {
                 auto to_draw = shader(ctx, input, mat);
-                DrawTriangleList(to_draw.ReadOnly());
+                DrawTriangleStrip(to_draw.ReadOnly());
             }
         }
 
         void SubmitVertices(const ReadOnlySpan<VertexPC> input, const Mat4x4& object = Mat4x4::Identity(), const VertexShader& shader = DefaultUnlit)
         {
             const auto to_draw = shader(ctx, input, object);
-            DrawTriangleList(to_draw.ReadOnly());
+            DrawTriangleStrip(to_draw.ReadOnly());
         }
 
-        static void DrawTriangleList(ReadOnlySpan<VertexPC> to_draw)
+        static void DrawTriangleStrip(ReadOnlySpan<VertexPC> to_draw)
         {
-            for (size_t i = 0; i < to_draw.Size(); i += 3)
+            for (size_t i = 0; i < to_draw.Size() - 2; i++)
             {
                 const auto& v1 = to_draw[i];
                 const auto& v2 = to_draw[i + 1];

@@ -36,7 +36,7 @@ AppContext* app;
 
 Span<VertexPC> CreateFishMeshAlloc(ArenaAllocator* alloc, const float scale = 1)
 {
-	constexpr size_t count = 12;
+	constexpr size_t count = 6;
 
 	const float length = 0.5f * scale;
 	const float width = 0.2f * scale;
@@ -47,10 +47,8 @@ Span<VertexPC> CreateFishMeshAlloc(ArenaAllocator* alloc, const float scale = 1)
 	const Vec3 back_right = {width, -width, -length};
 
 	const Vec3 points[count] = {
-		tip, back_right, back_top,
-		tip, back_top, back_left,
-		tip, back_left, back_right,
-		back_left, back_top, back_right,
+		back_left, tip, back_right,
+		back_top, back_left, tip,
 	};
 
 	auto data = alloc->PushArrayNonZero<VertexPC>(count);
@@ -174,24 +172,22 @@ void InitFishAlloc(AppContext* app_ctx, const uint32_t count = 200)
 	auto vertices = CreateFishMeshAlloc(&app_ctx->mesh_alloc, scale);
 
 	auto tip = Color::Green();
-	auto left_fin = Color::Red();
-	auto right_fin = Color::Red();
-	auto top_fin = Color::Blue();
-	auto back = Color::Black();
+	auto back_left = Color::Red();
+	auto back_right = Color::Red();
+	auto back_top = Color::Blue();
 
 	if (FRAND < 0.8)
 	{
 		tip = RandomColor();
-		top_fin = RandomColor();
-		left_fin = RandomColor();
-		right_fin = FRAND < 0.2 ? RandomColor() : left_fin;
+		back_top = RandomColor();
+		back_left = RandomColor();
+		back_right = FRAND < 0.2 ? RandomColor() : back_left;
 	}
 
 	const Color colors[] = {
-		tip, right_fin, top_fin,
-		tip, top_fin, left_fin,
-		tip, left_fin, right_fin,
-		back, back, back};
+		back_left, tip, back_right,
+		back_top, back_left, tip
+	};
 
 	for (size_t i = 0; i < vertices.Size(); i++)
 	{
