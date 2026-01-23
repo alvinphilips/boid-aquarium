@@ -4,6 +4,7 @@
 #define IRIS_GRAPHICS_RENDERING_SHADER_H
 
 #include "RenderingContext.h"
+#include "Core/IrisTime.h"
 #include "Core/Memory/Memory.h"
 #include "Graphics/Data/Vertex.h"
 
@@ -12,7 +13,7 @@ namespace iris::graphics::rendering
     using namespace iris::core::memory;
     using namespace iris::graphics::data;
 
-    using VertexShader = Span<VertexPC>(*)(RenderingContext& context, ReadOnlySpan<VertexPNC> input, const Mat4x4& transform);
+    using VertexShader = Span<VertexPC>(*)(RenderingContext& context, ReadOnlySpan<VertexPC> input, const Mat4x4& transform);
 
     /// Simple fog based on the final z position [-1, 1]
     constexpr float SimpleFog(const Vec4& final_position)
@@ -27,7 +28,7 @@ namespace iris::graphics::rendering
         return x * x;
     }
 
-    inline Span<VertexPC> DefaultUnlit(RenderingContext& ctx, const ReadOnlySpan<VertexPNC> input, const Mat4x4& transform = Mat4x4::Identity())
+    inline Span<VertexPC> DefaultUnlit(RenderingContext& ctx, const ReadOnlySpan<VertexPC> input, const Mat4x4& transform = Mat4x4::Identity())
     {
         const auto mvp = ctx.camera.view_projection * transform;;
         auto out = ctx.allocator.PushArrayNonZero<VertexPC>(input.Size());
@@ -39,7 +40,7 @@ namespace iris::graphics::rendering
         return out;
     }
 
-    inline Span<VertexPC> SeaweedShader(RenderingContext& ctx, const ReadOnlySpan<VertexPNC> input, const Mat4x4& transform = Mat4x4::Identity())
+    inline Span<VertexPC> SeaweedShader(RenderingContext& ctx, const ReadOnlySpan<VertexPC> input, const Mat4x4& transform = Mat4x4::Identity())
     {
         const auto mvp = ctx.camera.view_projection * transform;;
         auto out = ctx.allocator.PushArrayNonZero<VertexPC>(input.Size());
@@ -51,7 +52,7 @@ namespace iris::graphics::rendering
         return out;
     }
 
-    inline Span<VertexPC> FishShader(RenderingContext& ctx, const ReadOnlySpan<VertexPNC> input, const Mat4x4& transform = Mat4x4::Identity())
+    inline Span<VertexPC> FishShader(RenderingContext& ctx, const ReadOnlySpan<VertexPC> input, const Mat4x4& transform = Mat4x4::Identity())
     {
         const auto mvp = ctx.camera.view_projection * transform;
         auto out = ctx.allocator.PushArrayNonZero<VertexPC>(input.Size());
@@ -63,7 +64,7 @@ namespace iris::graphics::rendering
         return out;
     }
 
-    inline Span<VertexPC> BackgroundShader(RenderingContext& ctx, const ReadOnlySpan<VertexPNC> input, const Mat4x4& transform = Mat4x4::Identity())
+    inline Span<VertexPC> BackgroundShader(RenderingContext& ctx, const ReadOnlySpan<VertexPC> input, const Mat4x4& transform = Mat4x4::Identity())
     {
         const auto mvp = ctx.camera.view_projection * transform;
         auto out = ctx.allocator.PushArrayNonZero<VertexPC>(input.Size());

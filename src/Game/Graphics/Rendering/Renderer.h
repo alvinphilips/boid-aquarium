@@ -17,15 +17,15 @@ namespace iris::graphics::rendering
 
     struct InstancedDraw // 48 bytes
     {
-        Span<VertexPNC> vertices;
+        Span<VertexPC> vertices;
         Span<Mat4x4> transforms;
         VertexShader shader = DefaultUnlit;
         uint32_t count;
         uint32_t flags; // InstancedDrawFlags
 
-        InstancedDraw(Span<VertexPNC> vertices, Span<Mat4x4> transforms, VertexShader shader = DefaultUnlit, const uint32_t flags = 0)
+        InstancedDraw(Span<VertexPC> vertices, Span<Mat4x4> transforms, VertexShader shader = DefaultUnlit, const uint32_t flags = 0)
             : vertices(vertices), transforms(transforms), shader(shader), count(transforms.Size()), flags(flags) {}
-        InstancedDraw(Span<VertexPNC> vertices, Span<Mat4x4> transforms, const uint32_t count,
+        InstancedDraw(Span<VertexPC> vertices, Span<Mat4x4> transforms, const uint32_t count,
                       VertexShader shader = DefaultUnlit, const uint32_t flags = 0)
                       : vertices(vertices), transforms(transforms), shader(shader), count(count), flags(flags) {}
     };
@@ -36,7 +36,7 @@ namespace iris::graphics::rendering
 
         explicit Renderer(const size_t reserve) : ctx(reserve) {}
 
-        void SubmitVerticesInstanced(const ReadOnlySpan<VertexPNC> input, const ReadOnlySpan<Mat4x4> matrices, const VertexShader& shader = DefaultUnlit)
+        void SubmitVerticesInstanced(const ReadOnlySpan<VertexPC> input, const ReadOnlySpan<Mat4x4> matrices, const VertexShader& shader = DefaultUnlit)
         {
             for (const auto& mat : matrices)
             {
@@ -45,7 +45,7 @@ namespace iris::graphics::rendering
             }
         }
 
-        void SubmitVertices(const ReadOnlySpan<VertexPNC> input, const Mat4x4& object = Mat4x4::Identity(), const VertexShader& shader = DefaultUnlit)
+        void SubmitVertices(const ReadOnlySpan<VertexPC> input, const Mat4x4& object = Mat4x4::Identity(), const VertexShader& shader = DefaultUnlit)
         {
             const auto to_draw = shader(ctx, input, object);
             DrawTriangleList(to_draw.ReadOnly());

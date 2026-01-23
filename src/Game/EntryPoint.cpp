@@ -34,7 +34,7 @@ using namespace iris::app;
 
 AppContext* app;
 
-Span<VertexPNC> CreateFishMeshAlloc(ArenaAllocator* alloc, const float scale = 1)
+Span<VertexPC> CreateFishMeshAlloc(ArenaAllocator* alloc, const float scale = 1)
 {
 	constexpr size_t count = 12;
 
@@ -53,20 +53,19 @@ Span<VertexPNC> CreateFishMeshAlloc(ArenaAllocator* alloc, const float scale = 1
 		back_left, back_top, back_right,
 	};
 
-	auto data = alloc->PushArrayNonZero<VertexPNC>(12);
+	auto data = alloc->PushArrayNonZero<VertexPC>(count);
 	for (size_t i = 0; i < count; i++)
 	{
 		auto point = points[i];
 
 		data[i].position = point.Expand(1);
-		data[i].normal = point.Normalized().Expand(0);
 		data[i].color = Color::White();
 	}
 
 	return data;
 }
 
-Span<VertexPNC> CreateSeaweedMeshAlloc(ArenaAllocator* alloc)
+Span<VertexPC> CreateSeaweedMeshAlloc(ArenaAllocator* alloc)
 {
 	constexpr size_t divisions = 3;
 	constexpr size_t point_count = 18;
@@ -96,7 +95,7 @@ Span<VertexPNC> CreateSeaweedMeshAlloc(ArenaAllocator* alloc)
 		top_1, base_2, top_2
 	};
 
-	auto data = alloc->PushArrayNonZero<VertexPNC>(count);
+	auto data = alloc->PushArrayNonZero<VertexPC>(count);
 
 	for (size_t i = 0; i < count; i++)
 	{
@@ -104,20 +103,19 @@ Span<VertexPNC> CreateSeaweedMeshAlloc(ArenaAllocator* alloc)
 		auto point = points[i % point_count] + Vec3::Up() * offset;
 
 		data[i].position = point.Expand(1);
-		data[i].normal = point.Normalized().Expand(0);
 		data[i].color = Color(12, 240, 30, 243);
 	}
 
 	return data;
 }
 
-Span<VertexPNC> CreateBoundsMeshAlloc(ArenaAllocator* alloc, const Bounds& bounds)
+Span<VertexPC> CreateBoundsMeshAlloc(ArenaAllocator* alloc, const Bounds& bounds)
 {
 	constexpr size_t face_count = 6;
 	constexpr size_t vertices_per_face = 6; // 2 triangles per face
 	constexpr size_t total_vertices = face_count * vertices_per_face;
 
-	auto out = alloc->PushArrayNonZero<VertexPNC>(total_vertices);
+	auto out = alloc->PushArrayNonZero<VertexPC>(total_vertices);
 
 	const Vec3 min = bounds.min_point;
 	const Vec3 max = bounds.max_point;
@@ -148,7 +146,6 @@ Span<VertexPNC> CreateBoundsMeshAlloc(ArenaAllocator* alloc, const Bounds& bound
 		{
 			const size_t vertex_idx = face * vertices_per_face + i;
 			out[vertex_idx].position = points[indices[vertex_idx]].Expand(1);
-			out[vertex_idx].normal = normals[face].Expand(0);
 			out[vertex_idx].color = Color {0x3468A7};
 		}
 	}
