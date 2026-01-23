@@ -7,8 +7,11 @@
 
 namespace iris::app::boids
 {
-    void SpatialGrid::InitGridAlloc(ArenaAllocator& alloc, const Bounds& bounds, const float cell_size)
+    void SpatialGrid::InitGridAlloc(AppContext* app_ctx, const float cell_size)
     {
+        const auto& bounds = app_ctx->bounds;
+        auto& alloc = app_ctx->global_alloc;
+
         origin = bounds.min_point;
         this->cell_size = cell_size;
 
@@ -24,8 +27,7 @@ namespace iris::app::boids
         cell_start = alloc.PushArrayNonZero<uint32_t>(total_cells);
         cell_count = alloc.PushArrayNonZero<uint32_t>(total_cells);
 
-        constexpr size_t MAX_BOIDS = 120000;
-        indices = alloc.PushArray<uint32_t>(MAX_BOIDS);
+        indices = alloc.PushArray<uint32_t>(app_ctx->total_fish);
     }
 
     void SpatialGrid::RebuildGrid(Span<BoidGroup> fish_groups)

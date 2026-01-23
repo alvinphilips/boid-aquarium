@@ -34,7 +34,7 @@ namespace iris::app::boids
 
         SpatialGrid(): width(1), height(1), depth(1), cell_size(1) {}
 
-        void InitGridAlloc(ArenaAllocator& alloc, const Bounds& bounds, float cell_size = 1);
+        void InitGridAlloc(AppContext* app_ctx, float cell_size = 1);
 
         [[nodiscard]] constexpr uint32_t ComputeCellHash(const Vec3& position) const
         {

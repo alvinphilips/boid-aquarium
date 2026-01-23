@@ -270,23 +270,23 @@ void InitBoundsMeshAlloc(AppContext* app_ctx)
 
 void Init()
 {
-	app = new AppContext();
+	app = new AppContext(50, 5000);
     glutSetCursor(GLUT_CURSOR_NONE);
     glutFullScreen();
 
 	InitCamera(app);
 
 	constexpr float GridCellSize = 0.2;
-	app->grid.InitGridAlloc(app->global_alloc, app->bounds, GridCellSize);
+	app->grid.InitGridAlloc(app, GridCellSize);
 
 	InitBoundsMeshAlloc(app);
 	InitSeaweedAlloc(app, 1000);
 
     app->renderer.ctx.background = Color {0x28405c};
 
-	for (size_t i = 0; i < 20; i++)
+	for (size_t i = 0; i < app->fish_group_count; i++)
 	{
-		InitFishAlloc(app, 5000);
+		InitFishAlloc(app, app->fish_per_group);
 	}
 }
 
