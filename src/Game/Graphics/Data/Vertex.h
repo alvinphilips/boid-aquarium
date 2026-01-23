@@ -16,14 +16,6 @@ namespace iris::graphics::data
         Vec4 position = Vec4::Zero();
         Color color = Color::White();
     };
-
-    /// Position, Normal, Color
-    struct VertexPNC
-    {
-        Vec4 position = Vec4::Zero();
-        Vec4 normal = Vec3::Up().Expand<4>();
-        Color color = Color::White();
-    };
 }
 
 #endif

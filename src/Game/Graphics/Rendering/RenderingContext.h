@@ -4,9 +4,6 @@
 #define IRIS_GRAPHICS_RENDERING_CONTEXT_H
 
 #include "Camera.h"
-#include "Light.h"
-#include "Core/IrisTime.h"
-#include "Core/Memory/Memory.h"
 
 namespace iris::graphics::rendering
 {
@@ -15,7 +12,6 @@ namespace iris::graphics::rendering
     struct RenderingContext
     {
         Camera camera;
-        DirectionalLight mainLight;
         ArenaAllocator allocator;
         Color background;
 

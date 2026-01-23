@@ -34,7 +34,7 @@ namespace iris::app::boids
 
     struct BoidGroup // 96 bytes
     {
-        ReadOnlySpan<VertexPNC> vertices; // Mesh data
+        ReadOnlySpan<VertexPC> vertices; // Mesh data
         Span<Boid> boids;
         Span<Mat4x4> transforms; // Cached transforms, generated from boid data
         float cohesion;
