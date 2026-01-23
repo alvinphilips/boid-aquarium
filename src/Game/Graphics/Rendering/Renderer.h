@@ -5,7 +5,6 @@
 
 #include "app.h"
 #include "Shader.h"
-#include "Graphics/Data/Mesh.h"
 
 namespace iris::graphics::rendering
 {
@@ -36,20 +35,6 @@ namespace iris::graphics::rendering
         RenderingContext ctx;
 
         explicit Renderer(const size_t reserve) : ctx(reserve) {}
-
-        void SubmitMeshInstanced(const Mesh& mesh, const ReadOnlySpan<Mat4x4> matrices, const VertexShader& shader = DefaultUnlit)
-        {
-            // TODO: this should ideally be handled in a mesh import -> optimization stage
-            const auto input = ReadOnlySpan<VertexPNC>(reinterpret_cast<const VertexPNC*>(mesh.faces.data()), mesh.faces.size() * 3);
-            SubmitVerticesInstanced(input, matrices, shader);
-        }
-
-        void SubmitMesh(const Mesh& mesh, const Mat4x4& object = Mat4x4::Identity(), const VertexShader& shader = DefaultUnlit)
-        {
-            // TODO: this should ideally be handled in a mesh import -> optimization stage
-            const auto input = ReadOnlySpan<VertexPNC>(reinterpret_cast<const VertexPNC*>(mesh.faces.data()), mesh.faces.size() * 3);
-            SubmitVertices(input, object, shader);
-        }
 
         void SubmitVerticesInstanced(const ReadOnlySpan<VertexPNC> input, const ReadOnlySpan<Mat4x4> matrices, const VertexShader& shader = DefaultUnlit)
         {
