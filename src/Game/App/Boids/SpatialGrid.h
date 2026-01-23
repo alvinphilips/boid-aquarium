@@ -47,7 +47,7 @@ namespace iris::app::boids
             return x + y * width + z * width * height;
         }
 
-        void RebuildGrid(Span<BoidGroup> fish_groups);
+        void RebuildGrid(Span<Boid> all_fish);
     };
 }
 
