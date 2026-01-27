@@ -17,9 +17,9 @@ namespace iris::core::math
 
         [[nodiscard]] constexpr bool IsContained(const Vec3& point) const
         {
-            return point.x > min_point.x && point.x < max_point.x
-                && point.y > min_point.y && point.y < max_point.y
-                && point.z > min_point.z && point.z < max_point.z;
+            return point.x > min_point.x & point.x < max_point.x
+                & point.y > min_point.y & point.y < max_point.y
+                & point.z > min_point.z & point.z < max_point.z;
         }
 
         [[nodiscard]] constexpr Vec3 Center() const

@@ -3,8 +3,6 @@
 #ifndef IRIS_CORE_MEMORY_SPAN_H
 #define IRIS_CORE_MEMORY_SPAN_H
 
-#include <cassert>
-
 #include "Core/Core.h"
 
 namespace iris::core::memory
