@@ -3,8 +3,6 @@
 #include <windows.h> 
 #endif
 
-#include "../ContestAPI/app.h"
-
 #include <Core/Memory/Memory.h>
 #include <Core/Math/Vectors.h>
 #include <Core/Debug/Utils.h>
@@ -246,9 +244,9 @@ void InitFishAlloc(AppContext* app_ctx, const uint32_t count = 200)
 	for (auto& boid : fish_group.boids)
 	{
 		boid.flags = 0;
-		boid.rotation = Quaternion::AxisAngle(Vec3::Up(), FRAND_RANGE(-180, 180));
+		auto rotation = Quaternion::AxisAngle(Vec3::Up(), FRAND_RANGE(-180, 180));
 
-		const auto vel = boid.rotation.Rotate(Vec3::Forward() * FRAND_RANGE(0.2, 0.4));
+		const auto vel = rotation.Rotate(Vec3::Forward() * FRAND_RANGE(0.2, 0.4));
 		boid.vel_x = vel.x;
 		boid.vel_y = vel.y;
 		boid.vel_z = vel.z;
@@ -289,7 +287,7 @@ void InitBoundsMeshAlloc(AppContext* app_ctx)
 
 void Init()
 {
-	app = new AppContext(50, 1000);
+	app = new AppContext(50, 2000);
     glutSetCursor(GLUT_CURSOR_NONE);
     glutFullScreen();
 
@@ -411,10 +409,6 @@ void UpdateFish(const AppContext* app_ctx, Span<Boid> all_fish, const float dt)
 	{
         constexpr auto gate_val = 1.01;
         const auto fish_vel = Vec3(fish.vel_x, fish.vel_y, fish.vel_z);
-        if (fish_vel.LengthSquared() > 0.001f)
-        {
-            fish.rotation = Quaternion::LookAt(fish_vel);
-        }
         fish.position += fish_vel * dt;
 
         const auto pos = (app_ctx->renderer.ctx.camera.view_projection * fish.position.Expand<4>(1)).ProjectOrZero();
@@ -439,8 +433,9 @@ void UpdateFishTransforms(Span<BoidGroup> fish_groups)
 			// Skip any culled fish
 			if ((boid.flags & BoidFlags::Cull) != 0) continue;
 
+			auto rotation = Quaternion::LookAt(Vec3(boid.vel_x, boid.vel_y, boid.vel_z));
 			// Update transform and increment count
-			*transforms_iterator = app->renderer.ctx.camera.view_projection * Mat4x4::RotationTranslation(boid.rotation, boid.position);
+			*transforms_iterator = app->renderer.ctx.camera.view_projection * Mat4x4::RotationTranslation(rotation, boid.position);
 			transforms_iterator++;
 			fish_group.count++;
 		}

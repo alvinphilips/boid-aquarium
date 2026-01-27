@@ -1,7 +1,6 @@
 #pragma once
 
 #include "Core/Math/Matrix.h"
-#include "Core/Math/Quaternion.h"
 #include "Core/Math/Vectors.h"
 #include "Core/Memory/Span.h"
 #include "Graphics/Data/Vertex.h"
@@ -18,13 +17,12 @@ namespace iris::app::boids
         inline constexpr uint16_t Cull = 1 << 0;
     };
 
-    struct Boid // 48 bytes
+    struct Boid // 32 bytes
     {
         Vec3 position;
-        Quaternion rotation;
         // Velocity (separate floats for better packing)
-        // Using a Vec3 here would switch us from 48 to 64 bytes
-        // Due to Vec3 and Quaternion alignment, they should be aligned to a 16 byte address retaining perf benefit
+        // Using a Vec3 here would switch us from 32 to 48 bytes
+        // Due to Vec3 alignment (16), they should still be aligned to a 16 byte address retaining perf benefit
         float vel_x = 0;
         float vel_y = 0;
         float vel_z = 0;
