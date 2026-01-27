@@ -61,6 +61,8 @@ Span<VertexPC> CreateFishMeshAlloc(ArenaAllocator* alloc, const float scale = 1)
 
 Span<VertexPC> CreateSeaweedMeshAlloc(ArenaAllocator* alloc)
 {
+	// TODO: switch to triangle strip (currently a triangle list) as per new API
+
 	constexpr size_t divisions = 3;
 	constexpr size_t point_count = 18;
 	constexpr size_t count = divisions * point_count;
@@ -438,7 +440,7 @@ void UpdateFishTransforms(Span<BoidGroup> fish_groups)
 			if ((boid.flags & BoidFlags::Cull) != 0) continue;
 
 			// Update transform and increment count
-			*transforms_iterator = Mat4x4::RotationTranslation(boid.rotation, boid.position);
+			*transforms_iterator = app->renderer.ctx.camera.view_projection * Mat4x4::RotationTranslation(boid.rotation, boid.position);
 			transforms_iterator++;
 			fish_group.count++;
 		}
@@ -457,9 +459,8 @@ void CullInstancedDraws(AppContext* app_ctx) {
         draw.count = 0;
         while (matrices_start < matrices_end) {
             auto pos = (app_ctx->renderer.ctx.camera.view_projection * *matrices_start * test_point).ProjectOrZero();
-            const uint8_t should_cull = (std::abs(pos.x) > gate_val) | (std::abs(pos.y) > gate_val) | (std::abs(pos.z) > gate_val);
 
-            if (should_cull) {
+            if ((std::abs(pos.x) > gate_val) | (std::abs(pos.y) > gate_val) | (std::abs(pos.z) > gate_val)) {
                 std::swap(*matrices_start, *matrices_end);
                 matrices_end--;
             } else {

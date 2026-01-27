@@ -54,7 +54,7 @@ namespace iris::graphics::rendering
 
     inline Span<VertexPC> FishShader(RenderingContext& ctx, const ReadOnlySpan<VertexPC> input, const Mat4x4& transform = Mat4x4::Identity())
     {
-        const auto mvp = ctx.camera.view_projection * transform;
+        const auto mvp = transform;
         auto out = ctx.allocator.PushArrayNonZero<VertexPC>(input.Size());
         for (size_t i = 0; i < input.Size(); i++)
         {
