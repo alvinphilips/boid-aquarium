@@ -71,12 +71,12 @@ namespace iris::core::memory {
 
     template<typename T>
     T* ArenaAllocator::Push() {
-        return PushArray<T>(1);
+        return PushArray<T>(1).Data();
     }
 
     template<typename T>
     T* ArenaAllocator::PushNonZero() {
-        return PushArrayNonZero<T>(1);
+        return PushArrayNonZero<T>(1).Data();
     }
     #pragma endregion
 }
