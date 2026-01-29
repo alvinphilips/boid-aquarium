@@ -349,6 +349,7 @@ namespace iris::core::math
             return result / length;
         }
 
+        template <typename U = T, typename = std::enable_if_t<std::is_floating_point_v<U>>>
         void Normalize()
         {
             normalized_value_t length = Length();
@@ -358,6 +359,7 @@ namespace iris::core::math
             }
         }
 
+        template <typename U = T, typename = std::enable_if_t<std::is_floating_point_v<U>>>
         void ClampMagnitude(float max)
         {
             auto length_squared = LengthSquared();
