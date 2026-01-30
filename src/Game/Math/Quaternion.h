@@ -1,12 +1,9 @@
 #pragma once
 
-#ifndef IRIS_CORE_MATH_QUATERNION_H
-#define IRIS_CORE_MATH_QUATERNION_H
-
 #include "Common.h"
 #include "Vectors.h"
 
-namespace iris::core::math
+namespace iris::math
 {
     /// Float-based Quaternion
     struct alignas(16) Quaternion {
@@ -123,5 +120,3 @@ namespace iris::core::math
         static constexpr Quaternion Identity() { return Quaternion{1, 0, 0, 0}; }
     };
 }
-
-#endif

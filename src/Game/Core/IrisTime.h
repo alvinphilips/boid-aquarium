@@ -1,8 +1,5 @@
 #pragma once
 
-#ifndef IRIS_CORE_TIME_H
-#define IRIS_CORE_TIME_H
-
 namespace iris::core
 {
     /// Collect time (matches API provided delta time to prevent accidental drift)
@@ -18,5 +15,3 @@ namespace iris::core
         }
     };
 }
-
-#endif

@@ -1,16 +1,12 @@
 #pragma once
 
-#include "Core/Math/Matrix.h"
-#include "Core/Math/Vectors.h"
-#include "Core/Memory/Span.h"
-#include "Graphics/Data/Vertex.h"
+#include <Math/Matrix.h>
+#include <Math/Vectors.h>
+#include <Memory/Span.h>
+#include "Graphics/Vertex.h"
 
 namespace iris::app::boids
 {
-    using namespace iris::core::math;
-    using namespace iris::core::memory;
-    using namespace iris::graphics::data;
-
     /// Not an enum class to improve bit manipulation readability
     namespace BoidFlags
     {
@@ -19,7 +15,7 @@ namespace iris::app::boids
 
     struct Boid // 32 bytes
     {
-        Vec3 position;
+        math::Vec3 position;
         // Velocity (separate floats for better packing)
         // Using a Vec3 here would switch us from 32 to 48 bytes
         // Due to Vec3 alignment (16), they should still be aligned to a 16 byte address retaining perf benefit
@@ -32,10 +28,10 @@ namespace iris::app::boids
 
     struct BoidGroup // 104 bytes
     {
-        ReadOnlySpan<VertexPC> vertices; // Mesh data
-        Span<Boid> boids;
-        Span<Mat4x4> transforms; // Cached transforms, generated from boid data
-        Span<Vec3Int> grid_check_offsets;
+        memory::ReadOnlySpan<graphics::VertexPC> vertices; // Mesh data
+        memory::Span<Boid> boids;
+        memory::Span<math::Mat4x4> transforms; // Cached transforms, generated from boid data
+        memory::Span<math::Vec3Int> grid_check_offsets;
         float cohesion;
         float separation;
         float alignment;

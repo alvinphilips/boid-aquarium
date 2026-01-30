@@ -1,11 +1,8 @@
 #pragma once
 
-#ifndef IRIS_CORE_MEMORY_SPAN_H
-#define IRIS_CORE_MEMORY_SPAN_H
-
 #include "Core/Core.h"
 
-namespace iris::core::memory
+namespace iris::memory
 {
     inline constexpr size_t dynamic_extent = -1;
 
@@ -100,5 +97,3 @@ namespace iris::core::memory
         return ReadOnlySpan<T>{container.data(), container.size()};
     }
 }
-
-#endif

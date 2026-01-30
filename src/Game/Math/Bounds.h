@@ -1,11 +1,8 @@
 #pragma once
 
-#ifndef IRIS_CORE_MATH_BOUNDS_H
-#define IRIS_CORE_MATH_BOUNDS_H
-
 #include "Vectors.h"
 
-namespace iris::core::math
+namespace iris::math
 {
     struct Bounds
     {
@@ -28,5 +25,3 @@ namespace iris::core::math
         }
     };
 }
-
-#endif

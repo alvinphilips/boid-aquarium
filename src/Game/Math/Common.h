@@ -1,12 +1,9 @@
 #pragma once
 
-#ifndef IRIS_CORE_MATH_COMMON_H
-#define IRIS_CORE_MATH_COMMON_H
-
 #include <type_traits>
 #include <cmath>
 
-namespace iris::core::math
+namespace iris::math
 {
     template <typename T>
     inline constexpr T IRIS_PI = static_cast<T>(3.141592653589793238462643383279502884197);
@@ -86,5 +83,3 @@ namespace iris::core::math
         return (snorm + 1.0f) / 2.0f;
     }
 }
-
-#endif

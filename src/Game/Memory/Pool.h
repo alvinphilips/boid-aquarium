@@ -1,11 +1,8 @@
 #pragma once
 
-#ifndef IRIS_CORE_MEMORY_POOL_H
-#define IRIS_CORE_MEMORY_POOL_H
-
 #include <cstddef>
 
-namespace iris::core::memory {
+namespace iris::memory {
     template <typename T>
     class PoolAllocator {
         using stored_type = T;
@@ -20,5 +17,3 @@ namespace iris::core::memory {
         }
     };
 }
-
-#endif

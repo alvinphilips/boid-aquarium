@@ -3,25 +3,13 @@
 #include <windows.h> 
 #endif
 
-#include <Core/Memory/Memory.h>
-#include <Core/Math/Vectors.h>
-#include <Core/Debug/Utils.h>
-#include <Core/Math/Matrix.h>
-#include <Core/Math/Color.h>
-#include <Core/Math/Quaternion.h>
-#include <Core/Memory/Span.h>
-#include <Graphics/Rendering/Renderer.h>
-
-#include <App/Boids/Fish.h>
-#include <App/Boids/SpatialGrid.h>
 #include <App/Player/PlayerInput.h>
 #include <App/AppContext.h>
 
-using namespace iris::core::memory;
-using namespace iris::core::debug;
-using namespace iris::core::math;
-using namespace iris::graphics::data;
-using namespace iris::graphics::rendering;
+using namespace iris::memory;
+using namespace iris::debug;
+using namespace iris::math;
+using namespace iris::graphics;
 using namespace iris::app::player;
 using namespace iris::app::boids;
 using namespace iris::app;

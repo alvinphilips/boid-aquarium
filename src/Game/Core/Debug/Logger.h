@@ -1,9 +1,6 @@
 #pragma once
 
-#ifndef IRIS_CORE_DEBUG_LOGGER_H
-#define IRIS_CORE_DEBUG_LOGGER_H
-
-#include <Core/Memory/Arena.h>
+#include <Memory/Arena.h>
 
 #define IRIS_CORE_LOGGER iris::core::debug::Logger::core_logger
 #define IRIS_CLIENT_LOGGER iris::core::debug::Logger::client_logger
@@ -20,7 +17,7 @@
 #define IRIS_CORE_INFO(msg, ...) IRIS_CORE_LOGGER.info((msg), ##__VA_ARGS__)
 #endif
 
-namespace iris::core::debug {
+namespace iris::debug {
     enum class LogLevel {
         Info,
         Warning,
@@ -38,5 +35,3 @@ namespace iris::core::debug {
         static Logger client_logger;
     };
 }
-
-#endif

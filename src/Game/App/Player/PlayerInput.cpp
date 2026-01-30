@@ -1,8 +1,10 @@
 #include "PlayerInput.h"
 
+#include "app.h"
+
 namespace iris::app::player
 {
-    using namespace core::math;
+    using namespace math;
 
     Vec3 PlayerInput::GetMovementInput()
     {

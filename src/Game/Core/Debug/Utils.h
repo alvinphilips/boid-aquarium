@@ -1,14 +1,11 @@
 #pragma once
 
-#ifndef IRIS_CORE_DEBUG_UTILS_H
-#define IRIS_CORE_DEBUG_UTILS_H
-
 #include <sstream>
 
-#include "Core/Math/Matrix.h"
-#include "Core/Math/Vectors.h"
+#include "Math/Matrix.h"
+#include "Math/Vectors.h"
 
-namespace iris::core::debug
+namespace iris::debug
 {
     struct Utils
     {
@@ -79,5 +76,3 @@ namespace iris::core::debug
         char buffer[AllocatorDebugBufferSize] = {};
     };
 }
-
-#endif

@@ -1,10 +1,10 @@
 #include "Arena.h"
 
-#include <Core/Debug/Logger.h>
+#include "Core/Debug/Logger.h"
 
 #include <cstring>
 
-namespace iris::core::memory {
+namespace iris::memory {
     ArenaAllocator::ArenaAllocator(const size_t reserve) : _offset(0), _capacity(reserve) {
         IRIS_CORE_INFO("Arena Allocator: Creating a new Arena with a capacity of {} bytes", _capacity);
         _base = new char[reserve];
