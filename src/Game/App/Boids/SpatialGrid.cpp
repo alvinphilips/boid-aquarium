@@ -15,8 +15,8 @@ namespace iris::app::boids
         origin = bounds.min_point;
         this->cell_size = cell_size;
 
-        const auto dimensions = Vector<uint32_t, 3>((bounds.max_point - origin)
-            / cell_size) + Vector<uint32_t, 3>::One();
+        const auto dimensions = math::Vector<uint32_t, 3>((bounds.max_point - origin)
+            / cell_size) + math::Vector<uint32_t, 3>::One();
 
         width = dimensions.x;
         height = dimensions.y;
@@ -30,7 +30,7 @@ namespace iris::app::boids
         indices = alloc.PushArray<uint32_t>(app_ctx->total_fish);
     }
 
-    void SpatialGrid::RebuildGrid(Span<Boid> all_fish)
+    void SpatialGrid::RebuildGrid(memory::Span<Boid> all_fish)
     {
         const auto total_cells = width * height * depth;
 

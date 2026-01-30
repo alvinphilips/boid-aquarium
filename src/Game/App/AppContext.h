@@ -1,50 +1,44 @@
 #pragma once
 
-#ifndef IRIS_APP_CONTEXT_H
-#define IRIS_APP_CONTEXT_H
-
 #include <vector>
 
-#include <Core/Memory/Memory.h>
-#include <Graphics/Rendering/Renderer.h>
+#include <Memory/Memory.h>
+#include "Graphics/Renderer.h"
 
 #include "Boids/Fish.h"
 #include "Boids/SpatialGrid.h"
 #include "Core/Debug/Utils.h"
-#include "Core/Math/Bounds.h"
+#include "Math/Bounds.h"
 #include "Player/Player.h"
 
 namespace iris::app
 {
-    using namespace iris::core::memory;
-    using namespace iris::graphics::rendering;
-
     struct AppContext
     {
-        static constexpr size_t RendererReserve = MEGABYTES(128);
-        static constexpr size_t GlobalReserve = MEGABYTES(32);
-        static constexpr size_t MeshReserve = KILOBYTES(64);
-        static constexpr size_t FishReserve = MEGABYTES(16);
+        static constexpr size_t RendererReserve = memory::MEGABYTES(128);
+        static constexpr size_t GlobalReserve = memory::MEGABYTES(32);
+        static constexpr size_t MeshReserve = memory::KILOBYTES(64);
+        static constexpr size_t FishReserve = memory::MEGABYTES(16);
 
-        Renderer renderer;
+        graphics::Renderer renderer;
         player::Player player;
         std::vector<boids::BoidGroup> fish_groups = {};
-        std::vector<InstancedDraw> instanced_draws = {};
-        ArenaAllocator global_alloc;
-        ArenaAllocator mesh_alloc;
-        ArenaAllocator fish_alloc;
-        Bounds bounds;
-        Span<boids::Boid> all_fish = {};
+        std::vector<graphics::InstancedDraw> instanced_draws = {};
+        memory::ArenaAllocator global_alloc;
+        memory::ArenaAllocator mesh_alloc;
+        memory::ArenaAllocator fish_alloc;
+        math::Bounds bounds;
+        memory::Span<boids::Boid> all_fish = {};
         boids::SpatialGrid grid = {};
         const size_t fish_group_count;
         const size_t fish_per_group;
         const size_t total_fish;
 
         // Debug
-        core::debug::AllocDebug global_alloc_debug;
-        core::debug::AllocDebug mesh_alloc_debug;
-        core::debug::AllocDebug fish_alloc_debug;
-        core::debug::AllocDebug render_alloc_debug;
+        debug::AllocDebug global_alloc_debug;
+        debug::AllocDebug mesh_alloc_debug;
+        debug::AllocDebug fish_alloc_debug;
+        debug::AllocDebug render_alloc_debug;
         bool debug = false;
 
         explicit AppContext(const size_t groups = 20, const size_t per_group = 500) :
@@ -58,5 +52,3 @@ namespace iris::app
             render_alloc_debug(&renderer.ctx.allocator, "Renderer") {}
     };
 }
-
-#endif

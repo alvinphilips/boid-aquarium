@@ -1,13 +1,10 @@
 #pragma once
 
-#ifndef IRIS_CORE_MATH_MATRIX_H
-#define IRIS_CORE_MATH_MATRIX_H
-
 #include "Common.h"
 #include "Quaternion.h"
 #include "Vectors.h"
 
-namespace iris::core::math
+namespace iris::math
 {
     /// R and C must both be in [0, 4]
     template <size_t R, size_t C>
@@ -361,5 +358,3 @@ namespace iris::core::math
     static_assert(alignof(Mat4x3) == 16, "Mat4x3 should 16-byte aligned for SIMD.");
     static_assert(alignof(Mat4x4) == 16, "Mat4x4 should 16-byte aligned for SIMD.");
 }
-
-#endif

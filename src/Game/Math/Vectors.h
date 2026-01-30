@@ -1,15 +1,12 @@
 #pragma once
 
-#ifndef IRIS_CORE_MATH_VECTORS_H
-#define IRIS_CORE_MATH_VECTORS_H
-
 #include <type_traits>
 #include <cmath>
 #include <cstdint>
 
 #include "Core/Core.h"
 
-namespace iris::core::math
+namespace iris::math
 {
     template <typename T, size_t N>
     using is_valid_vec_t = std::enable_if_t<std::is_arithmetic_v<T> && (N > 0)>;
@@ -455,5 +452,3 @@ namespace iris::core::math
     static_assert(sizeof(Vec4) == 16, "Vec4 should be 16 bytes.");
 #pragma endregion
 }
-
-#endif

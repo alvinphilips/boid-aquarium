@@ -1,11 +1,8 @@
 #pragma once
 
-#ifndef IRIS_CORE_MATH_COLOR_H
-#define IRIS_CORE_MATH_COLOR_H
-
 #include "Common.h"
 
-namespace iris::core::math
+namespace iris::math
 {
     /// RGBA Color, stored as four floats
     struct alignas(16) Color
@@ -76,5 +73,3 @@ namespace iris::core::math
     static_assert(alignof(Color) == 16, "Color should be 16-byte aligned for SIMD.");
     static_assert(sizeof(Color) == 16, "Color should be 16 bytes.");
 }
-
-#endif

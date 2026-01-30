@@ -1,13 +1,10 @@
 #pragma once
 
-#ifndef IRIS_CORE_MEMORY_ARENA_H
-#define IRIS_CORE_MEMORY_ARENA_H
-
 #include <cstddef>
 
 #include "Span.h"
 
-namespace iris::core::memory {
+namespace iris::memory {
     class ArenaAllocator {
         class TempArenaMarker {
             ArenaAllocator& _allocator;
@@ -80,5 +77,3 @@ namespace iris::core::memory {
     }
     #pragma endregion
 }
-
-#endif
