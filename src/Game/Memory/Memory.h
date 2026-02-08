@@ -10,4 +10,3 @@ namespace iris::memory {
 
 #include "Span.h" // Span
 #include "Arena.h" // ArenaAllocator
-#include "Pool.h" // PoolAllocator
