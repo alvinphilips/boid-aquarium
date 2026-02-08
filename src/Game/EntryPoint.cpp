@@ -3,6 +3,7 @@
 #include <windows.h> 
 #endif
 
+#include <Debug/Utils.h>
 #include <App/Player/PlayerInput.h>
 #include <App/AppContext.h>
 
@@ -276,6 +277,7 @@ void InitBoundsMeshAlloc(AppContext* app_ctx)
 void Init()
 {
 	app = new AppContext(50, 2000);
+
     glutSetCursor(GLUT_CURSOR_NONE);
     glutFullScreen();
 

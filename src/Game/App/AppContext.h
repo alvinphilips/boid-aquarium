@@ -3,12 +3,12 @@
 #include <vector>
 
 #include <Memory/Memory.h>
-#include "Graphics/Renderer.h"
+#include <Graphics/Renderer.h>
+#include <Math/Bounds.h>
+#include <Debug/AllocDebug.h>
 
 #include "Boids/Fish.h"
 #include "Boids/SpatialGrid.h"
-#include "Core/Debug/Utils.h"
-#include "Math/Bounds.h"
 #include "Player/Player.h"
 
 namespace iris::app

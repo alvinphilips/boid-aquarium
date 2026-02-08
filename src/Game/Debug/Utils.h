@@ -2,8 +2,8 @@
 
 #include <sstream>
 
-#include "Math/Matrix.h"
-#include "Math/Vectors.h"
+#include <Math/Matrix.h>
+#include <Math/Vectors.h>
 
 namespace iris::debug
 {
@@ -49,30 +49,5 @@ namespace iris::debug
 
             return ss.str();
         }
-    };
-
-    /// Allows an easy way to preview allocator stats. Observer only.
-    class AllocDebug
-    {
-    public:
-        AllocDebug(memory::ArenaAllocator* alloc, const char* name) : alloc(alloc), name(name) {}
-        void StoreStats()
-        {
-            const auto percent_used = static_cast<float>(alloc->GetPosition()) / static_cast<float>(alloc->Size()) * 100;
-
-            snprintf(buffer, AllocatorDebugBufferSize, "%s Allocator: %zu out out %zu in use (%.2f%%)",
-                name, alloc->GetPosition(), alloc->Size(), percent_used);
-        }
-
-        [[nodiscard]] const char* GetPrintStr() const
-        {
-            return buffer;
-        }
-
-    private:
-        static constexpr size_t AllocatorDebugBufferSize = 100;
-        memory::ArenaAllocator* alloc;
-        const char* name;
-        char buffer[AllocatorDebugBufferSize] = {};
     };
 }

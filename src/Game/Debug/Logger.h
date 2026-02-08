@@ -1,7 +1,5 @@
 #pragma once
 
-#include <Memory/Arena.h>
-
 #define IRIS_CORE_LOGGER iris::core::debug::Logger::core_logger
 #define IRIS_CLIENT_LOGGER iris::core::debug::Logger::client_logger
 
