@@ -82,7 +82,7 @@ Span<VertexPC> CreateSeaweedMeshAlloc(ArenaAllocator* alloc)
 
 	for (size_t i = 0; i < count; i++)
 	{
-		const auto offset = block_height * static_cast<float>(i / point_count);
+		const auto offset = block_height * (static_cast<float>(i) / point_count);
 		auto point = points[i % point_count] + Vec3::Up() * offset;
 
 		data[i].position = point.Expand(1);
@@ -117,10 +117,6 @@ Span<VertexPC> CreateBoundsMeshAlloc(ArenaAllocator* alloc, const Bounds& bounds
 		1, 2, 6, 6, 5, 1, // Right
 		0, 1, 5, 5, 4, 0, // Bottom
 		3, 7, 6, 6, 2, 3  // Top
-	};
-
-	static const Vec3 normals[] = {
-		{0,0,-1}, {0,0,1}, {-1,0,0}, {1,0,0}, {0,-1,0}, {0,1,0}
 	};
 
 	for (size_t face = 0; face < face_count; face++)
@@ -216,8 +212,8 @@ void InitFishAlloc(AppContext* app_ctx, const uint32_t count = 200)
     // Adjacent cells to check in each direction
     const int cell_check_count = static_cast<int>(std::ceil(fish_group.radius / app_ctx->grid.cell_size));
     const int total_cell_checks = ((2 * cell_check_count) * (2 * cell_check_count) + (2 * cell_check_count));
-    auto check_cells = app_ctx->global_alloc.PushArrayNonZero<Vec3Int>(total_cell_checks);
-    auto check_cells_start = check_cells.begin();
+    fish_group.grid_check_offsets = app_ctx->global_alloc.PushArrayNonZero<Vec3Int>(total_cell_checks);
+    auto check_cells_start = fish_group.grid_check_offsets.begin();
     for (int dx = -cell_check_count; dx <= cell_check_count; dx++)
     {
         for (int dy = -cell_check_count; dy <= cell_check_count; dy++)
@@ -299,8 +295,8 @@ void Init()
 
 #pragma region Update Methods
 
-static unsigned long long int lookups;
-static unsigned long long int lookup_count;
+static size_t lookups;
+static size_t lookup_count;
 
 void BoidMovement(AppContext* app_ctx, const float dt)
 {
