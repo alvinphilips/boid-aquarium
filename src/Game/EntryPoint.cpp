@@ -522,7 +522,7 @@ void Update(const float deltaTime)
 	// Automatically free any memory allocated this frame
 	auto frame_marker = app->global_alloc.GetScopedMarker();
 
-	const auto dt_seconds = deltaTime / 1000;
+	const auto dt_seconds = Clamp(deltaTime / 1000, 0.0001f, 0.1f);
 	iris::core::Time::Update(dt_seconds);
 
 	MovePlayer(app, dt_seconds);
