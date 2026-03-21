@@ -94,7 +94,7 @@ protected:
 
 using TController = CControllerWindows;
 
-#elif BUILD_PLATFORM_APPLE
+#elif BUILD_PLATFORM_APPLE || BUILD_PLATFORM_EMSCRIPTEN
 
 class CControllerApple : public CController
 {
@@ -134,7 +134,7 @@ using TController = CControllerApple;
 
 #else
 
-static_assert(false, "Controllers not implemented for this platform")
+static_assert(false, "Controllers not implemented for this platform");
 
 using TController = void;
 

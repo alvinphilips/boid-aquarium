@@ -114,6 +114,9 @@ namespace App
 	// This prints a string to the screen
 	void Print(const float x, const float y, const char* st, const float r, const float g, const float b, void* font)
 	{
+#if BUILD_PLATFORM_EMSCRIPTEN
+        return;
+#endif
 		float xPos = x;
 		float yPos = y;
 #if APP_USE_VIRTUAL_RES		

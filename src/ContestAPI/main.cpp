@@ -6,7 +6,7 @@
 #include <windows.h>  // for MS Windows
 #endif
 
-#if BUILD_PLATFORM_APPLE
+#if BUILD_PLATFORM_APPLE || BUILD_PLATFORM_EMSCRIPTEN
 #include "SDL3/SDL_init.h"
 #include "SDL3/SDL_gamepad.h"
 #endif
@@ -337,7 +337,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance, 	_In_opt_ HINSTANCE hPrevInstanc
 	return 0;
 }
 
-#elif BUILD_PLATFORM_APPLE
+#elif BUILD_PLATFORM_APPLE || BUILD_PLATFORM_EMSCRIPTEN
 
 // Internal globals for timing.
 std::chrono::nanoseconds gCounterStart;
