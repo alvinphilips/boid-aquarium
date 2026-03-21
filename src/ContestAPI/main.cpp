@@ -244,6 +244,11 @@ int SetupGlutAndCreateWindow(int argc, char** argv)
 	return glutCreateWindow(APP_WINDOW_TITLE);	
 }
 
+void OnWindowResize(int width, int height)
+{
+	glViewport(0, 0, width, height);
+}
+
 void ConfigureGlutAndRunMainLoop()
 {
 
@@ -253,6 +258,8 @@ void ConfigureGlutAndRunMainLoop()
 	glutMouseFunc(GlutMouse); //Mouse clicks
 	glutMotionFunc(GlutMouseMotion); //Mouse moving while clicked
 	glutPassiveMotionFunc(GlutMouseMotion); //Mouse moving while NOT clicked
+
+	glutReshapeFunc(OnWindowResize);
 
 	glutKeyboardFunc(GlutKeyboardDown);
 	glutKeyboardUpFunc(GlutKeyboardUp);
