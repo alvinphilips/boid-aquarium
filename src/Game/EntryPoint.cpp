@@ -548,9 +548,11 @@ void Update(const float deltaTime)
 		app->debug = !app->debug;
 	}
 
+#if !BUILD_PLATFORM_EMSCRIPTEN
 	if (!app->debug) return;
 	// Store global alloc stats before we free any allocs from this frame
 	app->global_alloc_debug.StoreStats();
+#endif
 }
 
 #pragma region Debug
@@ -635,12 +637,14 @@ void Render()
 	DrawInstancedDraws(app->renderer, GetReadOnlySpan<InstancedDraw>(app->instanced_draws));
 	DrawAllFish(app->renderer, fish_groups);
 
+#if !BUILD_PLATFORM_EMSCRIPTEN
 	// Debug
 	if (!app->debug) return;
 	DebugPlayerPosition(app);
 	DebugMemoryStats(app);
 	DebugFishStats(fish_groups);
 	DebugSpatialHashLookups();
+#endif
 }
 
 void Shutdown()
