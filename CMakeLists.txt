@@ -99,6 +99,7 @@ add_library(ContestAPI
 	${STB_IMAGE_SRC_FILES} 
 )
 
+# Link to vendored SDL3 target on macos and emscripten
 if (NOT IS_PLATFORM_WINDOWS)
 	target_link_libraries(ContestAPI PRIVATE SDL3::SDL3)
 endif()
@@ -132,6 +133,7 @@ if (CMAKE_SYSTEM_NAME MATCHES Darwin)
 
 endif()
 
+# On Emscripten, we (begrudgingly) allow legacy OpenGL emulation, set a large enough buffer size, and use heapf32
 if (EMSCRIPTEN)
 	set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -sLEGACY_GL_EMULATION=1 -sINITIAL_MEMORY=134676480 -sEXPORTED_RUNTIME_METHODS=['HEAPF32']")
 	target_link_libraries(ContestAPI PUBLIC "-lglut")
