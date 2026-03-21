@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            background-color: #222;
+        }
+        canvas {
+            border: 0 none;
+            outline: none;
+            background-color: black;
+            width: 100vw;
+            height: 100vh;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .overlay {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 1;
+            font-size: 30px;
+            color: white;
+            background-color: black;
+        }
+    </style>
+    <title>Boid Aquarium</title>
+</head>
+<body>
+<div class="overlay" id="overlay-text">Loading...</div>
+<script type='text/javascript'>
+    let Module = {};
+    fetch('Game.wasm')
+        .then(response =>
+            response.arrayBuffer()
+        ).then(buffer => {
+        Module.canvas = document.getElementById("canvas");
+        Module.wasmBinary = buffer;
+        let script = document.createElement('script');
+        script.src = "Game.js";
+        script.onload = function() {
+            console.log("Emscripten boilerplate loaded.")
+        }
+        document.body.appendChild(script);
+
+        // When you click outside the canvas on itch.io input stops working, this fixes it
+        Module.canvas.onclick = function() {
+            Module.canvas.focus()
+        }
+    });
+    Module.setStatus = function(text) {
+        console.log('status:', text);
+        document.getElementById("overlay-text").innerHTML = text;
+    }
+</script>
+<canvas id="canvas" tabindex=0></canvas>
+</body>
+</html>
