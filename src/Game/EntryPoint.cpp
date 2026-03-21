@@ -82,7 +82,7 @@ Span<VertexPC> CreateSeaweedMeshAlloc(ArenaAllocator* alloc)
 
 	for (size_t i = 0; i < count; i++)
 	{
-		const auto offset = block_height * (static_cast<float>(i) / point_count);
+		const auto offset = block_height * static_cast<float>(i / point_count);
 		auto point = points[i % point_count] + Vec3::Up() * offset;
 
 		data[i].position = point.Expand(1);
