@@ -270,9 +270,21 @@ void InitBoundsMeshAlloc(AppContext* app_ctx)
 
 #pragma endregion
 
+// Stubs for web compatability, no text functionality via emscripten GL
+#if BUILD_PLATFORM_EMSCRIPTEN
+extern "C" {
+    void* glutBitmapHelvetica10 = nullptr;
+    void* glutBitmapHelvetica12 = nullptr;
+}
+#endif
+
 void Init()
 {
-	app = new AppContext(50, 2000);
+#if BUILD_PLATFORM_EMSCRIPTEN
+	app = new AppContext(20, 500);
+#else
+    app = new AppContext(50, 2000);
+#endif
 
     glutSetCursor(GLUT_CURSOR_NONE);
     glutFullScreen();

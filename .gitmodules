@@ -1,0 +1,3 @@
+[submodule "src/ContestAPI/vendor/SDL3"]
+	path = src/ContestAPI/vendor/SDL3
+	url = https://github.com/libsdl-org/SDL

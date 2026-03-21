@@ -15,10 +15,17 @@ namespace iris::app
 {
     struct AppContext
     {
+#if BUILD_PLATFORM_EMSCRIPTEN
+        static constexpr size_t RendererReserve = memory::MEGABYTES(32);
+        static constexpr size_t GlobalReserve = memory::MEGABYTES(16);
+        static constexpr size_t MeshReserve = memory::KILOBYTES(32);
+        static constexpr size_t FishReserve = memory::MEGABYTES(8);
+#else
         static constexpr size_t RendererReserve = memory::MEGABYTES(128);
         static constexpr size_t GlobalReserve = memory::MEGABYTES(32);
         static constexpr size_t MeshReserve = memory::KILOBYTES(64);
         static constexpr size_t FishReserve = memory::MEGABYTES(16);
+#endif
 
         graphics::Renderer renderer;
         player::Player player;

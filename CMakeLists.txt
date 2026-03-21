@@ -6,6 +6,13 @@ set(CMAKE_CXX_STANDARD_REQUIRED True)
 
 project(Iris)
 
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/$<CONFIGURATION>")
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/$<CONFIGURATION>")
+
+if(EMSCRIPTEN)
+	set(CMAKE_EXECUTABLE_SUFFIX ".html")
+endif()
+
 set(VENDOR_SRC_DIR "${PROJECT_SOURCE_DIR}/src/ContestAPI/vendor")
 
 ###############################################################################
@@ -18,39 +25,26 @@ add_library(Common INTERFACE)
 
 set(IS_PLATFORM_WINDOWS 0)
 set(IS_PLATFORM_APPLE 0)
-
-# TODO: Get rid of this
-if (CMAKE_SYSTEM_NAME MATCHES Darwin)
-	set(CMAKE_SYSTEM_NAME Apple)
-endif ()
-# END
+set(IS_PLATFORM_EMSCRIPTEN 0)
 
 if (CMAKE_SYSTEM_NAME MATCHES Windows)
 	set(IS_PLATFORM_WINDOWS 1)
 endif()
 
-if (CMAKE_SYSTEM_NAME MATCHES Apple)
+if (CMAKE_SYSTEM_NAME MATCHES Darwin)
 	set(IS_PLATFORM_APPLE 1)
+endif()
+
+if (EMSCRIPTEN)
+	set(IS_PLATFORM_EMSCRIPTEN 1)
 endif()
 
 target_compile_definitions(Common INTERFACE 
     BUILD_PLATFORM_WINDOWS=${IS_PLATFORM_WINDOWS}
 	BUILD_PLATFORM_APPLE=${IS_PLATFORM_APPLE}
+	BUILD_PLATFORM_EMSCRIPTEN=${IS_PLATFORM_EMSCRIPTEN}
 	GL_SILENCE_DEPRECATION
 )
-
-#homebrew installs to /usr/local on intel macs and /opt/homebrew on apple chip macs
-#This sets it up to find SDL3 and link it
-if (CMAKE_SYSTEM_NAME MATCHES Apple)
-	target_include_directories(Common INTERFACE
-		"/usr/local/include"
-		"/opt/homebrew/include"
-	)
-	target_link_directories(Common INTERFACE
-		"/usr/local/lib"
-		"/opt/homebrew/lib"
-	)
-endif()
 
 message(STATUS "System Name is ${CMAKE_SYSTEM_NAME}")
 message(STATUS "Compiler Name is ${CMAKE_CXX_COMPILER_ID}")
@@ -78,11 +72,11 @@ if (CMAKE_SYSTEM_NAME MATCHES Windows)
 endif()
 
 ###############################################################################
-#SDL3 lib - need on macos for controller support
+#SDL3 lib - need on macos and emscripten for controller support
 ###############################################################################
 
-if (CMAKE_SYSTEM_NAME MATCHES Apple)
-	find_package(SDL3 REQUIRED)
+if (NOT IS_PLATFORM_WINDOWS)
+	add_subdirectory(${PROJECT_SOURCE_DIR}/src/ContestAPI/vendor/SDL3 EXCLUDE_FROM_ALL)
 endif()
 
 ###############################################################################
@@ -105,6 +99,10 @@ add_library(ContestAPI
 	${STB_IMAGE_SRC_FILES} 
 )
 
+if (NOT IS_PLATFORM_WINDOWS)
+	target_link_libraries(ContestAPI PRIVATE SDL3::SDL3)
+endif()
+
 target_include_directories(ContestAPI PUBLIC 
 	"${PROJECT_SOURCE_DIR}/src/ContestAPI"
 )
@@ -119,10 +117,7 @@ target_link_libraries(ContestAPI PUBLIC Common)
 
 # For Apple, we need to specify that we link with GLUT, OpenGL and libC++
 # For the different compilers, specifying the c++ lib has different arguments
-if (CMAKE_SYSTEM_NAME MATCHES Apple)
-	
-	target_link_libraries(ContestAPI PUBLIC SDL3)
-
+if (CMAKE_SYSTEM_NAME MATCHES Darwin)
 	target_link_libraries(ContestAPI PUBLIC "-framework GLUT -framework OpenGL")
 
 	if (CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
@@ -135,6 +130,11 @@ if (CMAKE_SYSTEM_NAME MATCHES Apple)
 		message(FATAL_ERROR "Unhandled Compiler ID: ${CMAKE_CXX_COMPILER_ID}")
 	endif()
 
+endif()
+
+if (EMSCRIPTEN)
+	set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -sLEGACY_GL_EMULATION=1 -sINITIAL_MEMORY=134676480 -sEXPORTED_RUNTIME_METHODS=['HEAPF32']")
+	target_link_libraries(ContestAPI PUBLIC "-lglut")
 endif()
 
 # For windows, we can link with the custom freeglut target we defined
@@ -166,7 +166,7 @@ target_link_libraries(Game PRIVATE Common ContestAPI)
 
 # Add custom command 'run' for makefiles to run the output exe
 # This allows us to write 'make run' in the terminal and have it run in the correct directory pointing to data
-if (CMAKE_SYSTEM_NAME MATCHES Apple)
+if (CMAKE_SYSTEM_NAME MATCHES Darwin)
 
 	add_custom_target(run 
 		DEPENDS Game 

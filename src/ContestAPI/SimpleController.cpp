@@ -26,7 +26,7 @@
 #define INPUT_DEADZONE  ( 0.10f * FLOAT(0x7FFF) )  // Default to 10% of the +/- 32767 range.   This is a reasonable default value but can be altered if needed.
 //-----------------------------------------------------------------------------
 
-#elif BUILD_PLATFORM_APPLE
+#elif BUILD_PLATFORM_APPLE || BUILD_PLATFORM_EMSCRIPTEN
 
 #include "SDL3/SDL_gamepad.h"
 #include <iostream>

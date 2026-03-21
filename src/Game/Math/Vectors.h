@@ -2,7 +2,7 @@
 
 #include <type_traits>
 #include <cmath>
-#include <cstdint>
+#include <cstddef>
 
 #include "Core/Core.h"
 
