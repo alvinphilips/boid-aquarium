@@ -4,6 +4,10 @@ Ubisoft Toronto NEXT 2026 Submission for the theme 'Simulate a large number of e
 
 Simulates ~100k+ CPU-driven 3D boids on my M1 MacBook Pro, at 60FPS.
 
+### Try the Web Version: https://polarvoid.itch.io/boid-aquarium [EXPERIMENTAL]
+
+![Thousands of Boids swimming through swaying seaweed](static/boids_swim.gif)
+
 **Boid Aquarium** uses an early version of iris, a framework I'm building based on data-oriented principles, primarily with regard to data ownership, memory allocation, and type safety.
 
 # Memory Architecture
