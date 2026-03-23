@@ -5,6 +5,6 @@
 #include "GL/freeglut_ext.h"
 #elif BUILD_PLATFORM_APPLE
 #include <GLUT/glut.h>
-#elif BUILD_PLATFORM_EMSCRIPTEN
+#elif BUILD_PLATFORM_EMSCRIPTEN || BUILD_PLATFORM_LINUX
 #include <GL/glut.h>
 #endif

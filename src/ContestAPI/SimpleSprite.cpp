@@ -13,6 +13,7 @@
 #include "SimpleSprite.h"
 
 #include "../stb_image/stb_image.h"
+#include <cmath>
 
 std::map<std::string, CSimpleSprite::sTextureDef > CSimpleSprite::m_textures;
 
@@ -174,7 +175,9 @@ bool CSimpleSprite::LoadTexture(const std::string& filename)
 		glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 		glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
 		glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+#if !BUILD_PLATFORM_LINUX
 		gluBuild2DMipmaps(GL_TEXTURE_2D, 4, m_texWidth, m_texHeight, GL_RGBA, GL_UNSIGNED_BYTE, imageData);
+#endif
 		stbi_image_free(imageData);
 		sTextureDef textureDef = { (unsigned int)m_texWidth, (unsigned int)m_texHeight, texture };
 		m_textures[filename] = textureDef;

@@ -26,6 +26,7 @@ add_library(Common INTERFACE)
 set(IS_PLATFORM_WINDOWS 0)
 set(IS_PLATFORM_APPLE 0)
 set(IS_PLATFORM_EMSCRIPTEN 0)
+set(IS_PLATFORM_LINUX 0)
 
 if (CMAKE_SYSTEM_NAME MATCHES Windows)
 	set(IS_PLATFORM_WINDOWS 1)
@@ -39,10 +40,15 @@ if (EMSCRIPTEN)
 	set(IS_PLATFORM_EMSCRIPTEN 1)
 endif()
 
+if (CMAKE_SYSTEM_NAME MATCHES Linux)
+	set(IS_PLATFORM_LINUX 1)
+endif()
+
 target_compile_definitions(Common INTERFACE 
     BUILD_PLATFORM_WINDOWS=${IS_PLATFORM_WINDOWS}
 	BUILD_PLATFORM_APPLE=${IS_PLATFORM_APPLE}
 	BUILD_PLATFORM_EMSCRIPTEN=${IS_PLATFORM_EMSCRIPTEN}
+	BUILD_PLATFORM_LINUX=${IS_PLATFORM_LINUX}
 	GL_SILENCE_DEPRECATION
 )
 
@@ -116,9 +122,14 @@ target_include_directories(ContestAPI PRIVATE
 
 target_link_libraries(ContestAPI PUBLIC Common)
 
+if (IS_PLATFORM_LINUX)
+	target_link_libraries(ContestAPI PUBLIC "-lGL -lglut")
+	set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -lstdc++")
+endif()
+
 # For Apple, we need to specify that we link with GLUT, OpenGL and libC++
 # For the different compilers, specifying the c++ lib has different arguments
-if (CMAKE_SYSTEM_NAME MATCHES Darwin)
+if (IS_PLATFORM_APPLE)
 	target_link_libraries(ContestAPI PUBLIC "-framework GLUT -framework OpenGL")
 
 	if (CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
@@ -130,7 +141,6 @@ if (CMAKE_SYSTEM_NAME MATCHES Darwin)
 	else()
 		message(FATAL_ERROR "Unhandled Compiler ID: ${CMAKE_CXX_COMPILER_ID}")
 	endif()
-
 endif()
 
 # On Emscripten, we (begrudgingly) allow legacy OpenGL emulation, set a large enough buffer size, and use heapf32

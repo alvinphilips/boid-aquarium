@@ -94,7 +94,7 @@ protected:
 
 using TController = CControllerWindows;
 
-#elif BUILD_PLATFORM_APPLE || BUILD_PLATFORM_EMSCRIPTEN
+#elif BUILD_PLATFORM_APPLE || BUILD_PLATFORM_EMSCRIPTEN || BUILD_PLATFORM_LINUX
 
 class CControllerApple : public CController
 {
