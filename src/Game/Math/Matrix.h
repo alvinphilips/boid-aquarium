@@ -125,7 +125,7 @@ namespace iris::math
         {
             Mat result = Mat::Identity();
 
-            const float tan_half_fov_y = std::tanf(Deg2Rad(fov_y * 0.5f));
+            const float tan_half_fov_y = std::tan(Deg2Rad(fov_y * 0.5f));
 
             result(0, 0) = 1.0f / (aspect * tan_half_fov_y);
             result(1, 1) = 1.0f / tan_half_fov_y;

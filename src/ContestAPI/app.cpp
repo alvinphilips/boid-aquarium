@@ -10,7 +10,7 @@
 #include "SimpleController.h"
 #include "SimpleSprite.h"
 
-#include <iostream>
+#include <cstring>
 
 //---------------------------------------------------------------------------------
 // Utils and externals for system info.
