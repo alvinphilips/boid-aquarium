@@ -8,7 +8,7 @@ namespace iris::core
         inline static float elapsed;
         inline static float delta;
 
-        static constexpr void Update(const float dt)
+        static void Update(const float dt)
         {
             elapsed += dt;
             delta = dt;
